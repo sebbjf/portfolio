@@ -17,7 +17,7 @@ const projects = [
     name: "Lino",
     description: "Moodboard that exports your palette and fonts.",
     built_with: ["React", "TypeScript", "Tailwind"],
-    url: "https://lino-nine.vercel.app/",
+    url: "https://lino.sebastianjf.com/",
     image: "lino.jpg",
     translation: {
       es: {
