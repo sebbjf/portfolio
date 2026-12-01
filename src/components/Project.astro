@@ -9,7 +9,7 @@ interface Project {
   built_with: string[];
   url: string;
   image: string;
-  video?: string; // plays over the screenshot while the card is hovered or focused
+  video?: string; // plays over the screenshot on hover or focus; on touch, once when scrolled into view
 }
 
 interface Props {
@@ -109,7 +109,17 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     };
     // Shown only once frames are moving, so the screenshot covers the download.
     video.addEventListener("playing", () => video.classList.add("is-playing"));
-    // Mouse only: on touch a tap opens the project, so there is nothing to preview.
+
+    // No hover (touch): play once when the card is mostly on screen, then go back to the screenshot.
+    if (window.matchMedia("(hover: none)").matches) {
+      video.loop = false;
+      video.addEventListener("ended", stop);
+      new IntersectionObserver(([entry]) => (entry!.intersectionRatio >= 0.75 ? play() : stop()), {
+        threshold: 0.75,
+      }).observe(video);
+      continue;
+    }
+
     link.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && play());
     link.addEventListener("pointerleave", stop);
     link.addEventListener("focus", () => link.matches(":focus-visible") && play());
