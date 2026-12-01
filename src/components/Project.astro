@@ -9,6 +9,7 @@ interface Project {
   built_with: string[];
   url: string;
   image: string;
+  video?: string; // plays over the screenshot while the card is hovered or focused
 }
 
 interface Props {
@@ -62,6 +63,11 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
         loading="lazy"
         decoding="async"
       />
+      {
+        projectData.video && (
+          <video class="project__video" src={projectData.video} muted loop playsinline preload="none" aria-hidden="true" />
+        )
+      }
     </span>
     <div class="project__body">
       <div class="project__head">
@@ -87,6 +93,30 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
   </a>
 </li>
 
+<script>
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  for (const video of document.querySelectorAll<HTMLVideoElement>(".project__video")) {
+    const link = video.closest("a")!;
+    const play = () => {
+      // play() rejects if the pointer leaves before the video starts; nothing to do then.
+      if (!reduceMotion.matches) video.play().catch(() => {});
+    };
+    const stop = () => {
+      video.pause();
+      video.currentTime = 0;
+      video.classList.remove("is-playing");
+    };
+    // Shown only once frames are moving, so the screenshot covers the download.
+    video.addEventListener("playing", () => video.classList.add("is-playing"));
+    // Mouse only: on touch a tap opens the project, so there is nothing to preview.
+    link.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && play());
+    link.addEventListener("pointerleave", stop);
+    link.addEventListener("focus", () => link.matches(":focus-visible") && play());
+    link.addEventListener("blur", stop);
+  }
+</script>
+
 <style>
   .project__link {
     display: block;
@@ -99,6 +129,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
      muted wakes up (here the screenshot brightens) and the one thing that moves springs (the
      arrow nudges). */
   .project__media {
+    position: relative;
     display: block;
     aspect-ratio: 16 / 10;
     overflow: hidden;
@@ -118,6 +149,20 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     object-position: top center;
     filter: brightness(0.85);
     transition: filter 0.3s var(--ease-out);
+  }
+
+  .project__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-out);
+  }
+
+  .project__video.is-playing {
+    opacity: 1;
   }
 
   /* The title and the arrow share one line; the arrow sits at the end. */

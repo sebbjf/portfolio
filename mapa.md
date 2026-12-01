@@ -15,7 +15,7 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 | Experiencia | datos: `src/consts/experience.js`; vista: `src/sections/Experience.astro` |
 | Estudios | datos: `src/consts/education.js`; vista: `src/sections/Education.astro` |
 | Premios | datos: `src/consts/awards.js`; vista: `src/sections/Awards.astro` |
-| Proyectos (lista) | `src/consts/projects.js`; capturas en `src/assets/projects/` |
+| Proyectos (lista) | `src/consts/projects.js`; capturas en `src/assets/projects/`, vídeos de hover en `public/videos/` |
 | Proyectos (tarjeta, hover, aparición) | `src/components/Project.astro`, `src/sections/Projects.astro` |
 | Contacto, copiar email | `src/sections/Contact.astro` |
 | Pie de página | `src/sections/Footer.astro` |

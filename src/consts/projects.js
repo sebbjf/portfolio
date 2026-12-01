@@ -19,6 +19,7 @@ const projects = [
     built_with: ["React", "TypeScript", "Tailwind"],
     url: "https://lino.sebastianjf.com/",
     image: "lino.jpg",
+    video: "/videos/lino.mp4",
     translation: {
       es: {
         description: "Moodboard que exporta tu paleta y tus fuentes.",
