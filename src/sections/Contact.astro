@@ -29,7 +29,7 @@ const channels = [
       data-copied={t("contact.copied")}
       data-copy-error={t("contact.copyError")}
     >
-      {t("contact.copy")}
+      <span class="contact__copy-label">{t("contact.copy")}</span>
     </button>
     <span class="visually-hidden" id="email-copy-status" role="status"></span>
   </div>
@@ -57,11 +57,21 @@ const channels = [
   const spring = getComputedStyle(document.documentElement).getPropertyValue("--ease-spring");
 
   // The button morphs to the width of its new label instead of jumping.
+  const $label = $copy.querySelector<HTMLElement>(".contact__copy-label");
   const setLabel = (label: string) => {
     const from = $copy.offsetWidth;
-    $copy.textContent = label;
+    $label.textContent = label;
     const to = $copy.offsetWidth;
-    if (reduceMotion.matches || from === to) return;
+    if (reduceMotion.matches) return;
+    // The new label comes into focus: blur and a little scale, as it does for icon swaps.
+    $label.animate(
+      [
+        { opacity: 0, filter: "blur(4px)", scale: 0.8 },
+        { opacity: 1, filter: "blur(0)", scale: 1 },
+      ],
+      { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+    if (from === to) return;
     // Clipped only while it moves: the touch hit area (::after) reaches outside the button.
     $copy.style.overflow = "hidden";
     $copy.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 450, easing: spring }).onfinish = () =>
@@ -191,6 +201,10 @@ const channels = [
   }
 
   /* Borderless: muted text that wakes up on a soft wash, like the links in the header. */
+  .contact__copy-label {
+    display: inline-block;
+  }
+
   .contact__copy {
     white-space: nowrap;
     padding: 4px 10px;
