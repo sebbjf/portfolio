@@ -26,7 +26,7 @@ const t = useTranslations(Astro.currentLocale);
   const dock = window.matchMedia("(hover: hover) and (min-width: 769px)");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  const MAX_GROWTH = 0.5; // the icon under the cursor is 1.5× its size
+  const MAX_GROWTH = 0.25; // the icon under the cursor is 1.25× its size
   const RANGE = 170; // px from the cursor at which an icon stops growing
 
   let frame = 0;
@@ -54,7 +54,7 @@ const t = useTranslations(Astro.currentLocale);
 
 <style>
   /* Touch and narrow screens: the dock's tiles in a grid, each with its name underneath, since there is
-     no hover to reveal it. Every skill visible at once, nothing hidden. */
+     no hover to reveal it. */
   .skills__list {
     --tile: 44px;
 
@@ -85,8 +85,8 @@ const t = useTranslations(Astro.currentLocale);
       align-items: flex-end;
       gap: 8px;
       /* the largest icon */
-      height: calc(var(--tile) * 1.5);
-      margin-top: calc(var(--tile) * -0.5);
+      height: calc(var(--tile) * 1.25);
+      margin-top: calc(var(--tile) * -0.25);
     }
 
     .skills__list--active {

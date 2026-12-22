@@ -14,8 +14,8 @@ const t = useTranslations(Astro.currentLocale);
     <ul class="header__list" id="header-navbar">
       <li class="header__indicator" aria-hidden="true"></li>
       <li><a class="header__anchor" href={localizePath("/#", Astro.currentLocale)}>{t("hero.title")}</a></li>
-      <li><a class="header__anchor" href={localizePath("/#experience", Astro.currentLocale)}>{t("experience.title")}</a></li>
       <li><a class="header__anchor" href={localizePath("/#projects", Astro.currentLocale)}>{t("projects.title")}</a></li>
+      <li><a class="header__anchor" href={localizePath("/#experience", Astro.currentLocale)}>{t("experience.title")}</a></li>
       <li><a class="header__anchor" href={localizePath("/#contact", Astro.currentLocale)}>{t("contact.title")}</a></li>
     </ul>
   </nav>

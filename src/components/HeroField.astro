@@ -1,12 +1,23 @@
 ---
-// Decorative: tiles drift out of the depth behind the hero text. They are empty placeholders for now:
-// put the real content inside each .field__tile. The shapes repeat in this order.
+import Frontier from "./Frontier.astro";
+
+// Decorative: tiles drift out of the depth behind the hero text. Most are empty placeholders for
+// now: put the real content inside each .field__tile. The shapes repeat in this order.
 const shapes = ["wide", "square", "tall", "small"];
-const tiles = Array.from({ length: 18 }, (_, i) => shapes[i % shapes.length]);
+const FRONTIER = 3; // this one drifts to the lower right: clear of the text, and in view soon after loading
+const RECORD = 1; // a square tile that drifts to the lower left
+const tiles = Array.from({ length: 18 }, (_, i) => (i === FRONTIER ? "wide" : shapes[i % shapes.length]));
 ---
 
 <div class="field" id="hero-field" aria-hidden="true">
-  {tiles.map((shape) => <div class={`field__tile field__tile--${shape}`} />)}
+  {
+    tiles.map((shape, i) => (
+      <div class={`field__tile field__tile--${shape}`}>
+        {i === FRONTIER && <Frontier />}
+        {i === RECORD && <img class="field__image" src="/img/hero/record.webp" alt="" width="440" height="440" />}
+      </div>
+    ))
+  }
 </div>
 
 <script>
@@ -136,6 +147,15 @@ const tiles = Array.from({ length: 18 }, (_, i) => shapes[i % shapes.length]);
     background-color: color-mix(in srgb, var(--text) 9%, var(--surface));
     box-shadow: inset 0 0 0 1px var(--border-strong);
     will-change: transform, opacity;
+  }
+
+  .field__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    outline: 1px solid var(--border-strong);
+    outline-offset: -1px;
   }
 
   .field__tile--square {
