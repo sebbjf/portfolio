@@ -8,6 +8,7 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 |---|---|
 | Orden de las secciones de la página | `src/pages/index.astro` y `src/pages/es/index.astro` (siempre los dos) |
 | Hero (nombre, enlaces, hora, rol, lugar, disponibilidad) y el texto de presentación | `src/sections/AboutMe.astro` |
+| Piezas e iconos que flotan detrás del hero (dibujo, velocidad) | `src/components/HeroField.astro` |
 | Barra de navegación superior | `src/sections/Header.astro` |
 | Selector de idioma (EN / ES) | `src/components/LanguageSelector.astro` |
 | Tecnologías (lista) | `src/consts/skills.js`; iconos en `public/img/technologies/` |
@@ -38,7 +39,8 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 - Tamaño base: `font-size: 93.75%` en `html` (15px).
 - Separación entre secciones: regla `section` en `styles.css` (72px, 56px en móvil). Título a contenido: `h2`, 16px.
 - Contact: márgenes en `Contact.astro` (96px arriba, 88px abajo).
-- Hero a presentación: `.about` en `AboutMe.astro` (32px).
+- Hero a presentación: `.about` en `AboutMe.astro` (24px). Alto de la primera pantalla: `--intro-h`, en el mismo archivo.
+- Velocidad de las piezas del hero: `CYCLE` en `HeroField.astro` (segundos; más alto, más lento).
 - Velocidad de aparición de tarjetas de proyecto: `:global(.js) .project[data-reveal]` en `Project.astro`.
 - Aparición del resto de secciones: `.js [data-reveal]` en `styles.css`.
 

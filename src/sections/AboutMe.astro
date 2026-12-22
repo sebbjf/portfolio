@@ -1,10 +1,13 @@
 ---
+import HeroField from "../components/HeroField.astro";
 import Trans from "../components/Trans.astro";
 import { useTranslations, localizePath } from "../utils/i18n";
 
 const t = useTranslations(Astro.currentLocale);
 ---
 
+<div class="intro">
+<HeroField />
 <header class="hero" id="aboutme">
   <h1 class="hero__name">Sebastian Jamito</h1>
   <p class="hero__role">{t("hero.role")}</p>
@@ -58,10 +61,53 @@ const t = useTranslations(Astro.currentLocale);
     </p>
   </div>
 </section>
+</div>
 
 <style>
+  /* The opening screen: the text at its center, with HeroField drifting around it. */
+  .intro {
+    --intro-h: clamp(600px, 100svh, 900px);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: var(--intro-h);
+  }
+
+  /* On load the lines rise into place one after another. They are never hidden, so the text paints at once. */
+  .hero > *,
+  .profile > p {
+    animation: rise 0.9s var(--ease-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  .hero__role,
+  .hero__meta {
+    --i: 1;
+  }
+
+  .hero__links {
+    --i: 2;
+  }
+
+  .profile > p {
+    --i: 3;
+
+    &:last-child {
+      --i: 4;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 16px;
+      opacity: 0.4;
+    }
+  }
+
   .hero {
-    padding: 112px 0 8px;
+    padding: 0 0 8px;
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: baseline;
@@ -139,7 +185,7 @@ const t = useTranslations(Astro.currentLocale);
 
   /* Sits close under the hero: the intro belongs to the name above it. */
   .about {
-    margin-top: 24px;
+    margin: 24px 0 0;
   }
 
   .hero__name {

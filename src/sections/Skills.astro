@@ -6,12 +6,12 @@ import Skill from "../components/Skill.astro";
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<section aria-labelledby="skills" data-reveal>
-  <h2 id="skills">{t("skills.title")}</h2>
+<section aria-labelledby="skills">
+  <h2 id="skills" data-reveal>{t("skills.title")}</h2>
   <ul class="skills__list" id="skills-list">
     {
-      skills.map((s) => (
-        <li>
+      skills.map((s, i) => (
+        <li data-reveal style={`--i: ${i}`}>
           <Skill name={s.name} icon={s.icon} color={s.color} />
         </li>
       ))
@@ -64,6 +64,11 @@ const t = useTranslations(Astro.currentLocale);
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  /* The icons arrive one by one, left to right. */
+  .skills__list > li {
+    transition-delay: calc(var(--i) * 45ms);
   }
 
   /* Dock: one row spanning the content width, edges aligned with the text. Icons grow upwards into the heading's
