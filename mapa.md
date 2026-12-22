@@ -8,7 +8,7 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 |---|---|
 | Orden de las secciones de la página | `src/pages/index.astro` y `src/pages/es/index.astro` (siempre los dos) |
 | Hero (nombre, enlaces, hora, rol, lugar, disponibilidad) y el texto de presentación | `src/sections/AboutMe.astro` |
-| Piezas e iconos que flotan detrás del hero (dibujo, velocidad) | `src/components/HeroField.astro` |
+| Placeholders que flotan detrás del hero (contenido, velocidad) | `src/components/HeroField.astro` |
 | Barra de navegación superior | `src/sections/Header.astro` |
 | Selector de idioma (EN / ES) | `src/components/LanguageSelector.astro` |
 | Tecnologías (lista) | `src/consts/skills.js`; iconos en `public/img/technologies/` |

@@ -1,45 +1,17 @@
 ---
-import Svg from "./Svg.astro";
-import skills from "../consts/skills.js";
-
-// Decorative: small interface pieces and the skill icons drift out of the depth behind the hero text.
-// Every piece is drawn in HTML and CSS. Their text is code or symbols, so it needs no translation.
+// Decorative: tiles drift out of the depth behind the hero text. They are empty placeholders for now:
+// put the real content inside each .field__tile. The shapes repeat in this order.
+const shapes = ["wide", "square", "tall", "small"];
+const tiles = Array.from({ length: 18 }, (_, i) => shapes[i % shapes.length]);
 ---
 
 <div class="field" id="hero-field" aria-hidden="true">
-  <div class="field__tile piece--light piece--type">Aa</div>
-  <div class="field__tile piece--terminal"><p>~ $ cargo run</p><p>wtxted 0.1.0</p><p>~ $ <i class="piece__caret"></i></p></div>
-  <div class="field__tile piece--swatch"><span>#D97757</span></div>
-  <div class="field__tile piece--center"><span class="piece__toggle"></span></div>
-  <div class="field__tile piece--curve">
-    <svg viewBox="0 0 120 90" fill="none"
-      ><path d="M20 70H100M20 70V20" stroke="var(--border-strong)"></path><path d="M20 70C38 20 49 20 100 20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path><circle r="4.5" fill="currentColor"></circle></svg
-    >
-  </div>
-  <div class="field__tile piece--palette"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="field__tile piece--center piece--code">&lt;Hero /&gt;</div>
-  <div class="field__tile piece--light piece--select"><span>640 × 480</span></div>
-  <div class="field__tile piece--command"><b>/help</b><span>/8ball</span><span>/coinflip</span></div>
-  <div class="field__tile piece--bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="field__tile piece--center"><span class="piece__slider"></span></div>
-  <div class="field__tile piece--glow">:wq</div>
-  <div class="field__tile piece--grid"><i></i><i></i><i></i></div>
-  {
-    skills.map(({ icon, color }) => (
-      <div class="field__tile field__tile--icon" style={`color: ${color}`}>
-        <Svg src={icon} class="field__icon" />
-      </div>
-    ))
-  }
+  {tiles.map((shape) => <div class={`field__tile field__tile--${shape}`} />)}
 </div>
 
 <script>
   const $field = document.getElementById("hero-field")!;
-  // Pieces and icons take turns, so neither kind clusters.
-  const all = [...$field.children] as HTMLElement[];
-  const icons = all.filter((tile) => tile.classList.contains("field__tile--icon"));
-  const pieces = all.filter((tile) => !icons.includes(tile));
-  const tiles = pieces.flatMap((piece, i) => (icons[i] ? [piece, icons[i]] : [piece]));
+  const tiles = [...$field.children] as HTMLElement[];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const CYCLE = 60; // seconds a tile takes from the back to the edge of the screen
@@ -129,12 +101,11 @@ import skills from "../consts/skills.js";
     { passive: true },
   );
 </script>
-
 <style>
   /* As wide as the page and as tall as .intro (AboutMe.astro), whose text sits at its center. The
      masks clear an ellipse for that text and fade the lower edge into the page. */
   .field {
-    --tile-w: 168px;
+    --tile-w: 220px;
 
     position: absolute;
     inset: 0 0 auto;
@@ -157,286 +128,38 @@ import skills from "../consts/skills.js";
     position: absolute;
     top: 50%;
     left: 50%;
+    translate: -50% -50%;
     width: var(--tile-w);
     aspect-ratio: 4 / 3;
-    margin: calc(var(--tile-w) * -0.375) 0 0 calc(var(--tile-w) * -0.5);
     overflow: hidden;
-    box-sizing: border-box;
     border-radius: 16px;
-    font-size: calc(var(--tile-w) / 11);
-    line-height: 1.6;
-    color: var(--text);
-    background-color: var(--surface);
-    box-shadow: 0 0 0 1px var(--border-strong);
+    background-color: color-mix(in srgb, var(--text) 9%, var(--surface));
+    box-shadow: inset 0 0 0 1px var(--border-strong);
     will-change: transform, opacity;
   }
 
-  .field__tile--icon {
-    --tile-w: 96px;
-
-    display: grid;
-    place-items: center;
+  .field__tile--square {
     aspect-ratio: 1;
-    margin-top: calc(var(--tile-w) * -0.5);
-    border-radius: 22%;
   }
 
-  .field__tile p {
-    margin: 0;
+  .field__tile--tall {
+    width: calc(var(--tile-w) * 0.75);
+    aspect-ratio: 3 / 4;
   }
 
-  .field__tile i {
-    display: block;
-  }
-
-  .piece--light {
-    background-color: var(--text);
-    color: var(--background);
-  }
-
-  .piece--center {
-    display: grid;
-    place-items: center;
-  }
-
-  .piece--type {
-    display: grid;
-    place-items: center;
-    font-size: calc(var(--tile-w) / 2.3);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.05em;
-  }
-
-  .piece--terminal,
-  .piece--code,
-  .piece--glow,
-  .piece--command,
-  .piece--swatch,
-  .piece--select {
-    font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-  }
-
-  .piece--terminal {
-    padding: 1.2em;
-    color: var(--text-muted);
-  }
-
-  .piece__caret {
-    display: inline-block !important;
-    width: 0.6em;
-    height: 1.1em;
-    vertical-align: -0.2em;
-    background-color: var(--text-strong);
-    animation: caret 1.1s steps(1) infinite;
-  }
-
-  .piece--swatch {
-    display: flex;
-    align-items: flex-end;
-    padding: 1em;
-    background-color: #d97757;
-    color: #2a120a;
-  }
-
-  .piece__toggle {
-    width: 5.2em;
-    height: 3em;
-    padding: 0.3em;
-    box-sizing: border-box;
-    border-radius: 9em;
-    background-color: var(--text-strong);
-    animation: toggle-track 5s var(--ease-out) infinite;
-
-    &::before {
-      content: "";
-      display: block;
-      width: 2.4em;
-      height: 2.4em;
-      border-radius: 50%;
-      background-color: var(--background);
-      animation: toggle-knob 5s var(--ease-out) infinite;
-    }
-  }
-
-  .piece--curve {
-    color: #61dafb;
-
-    svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    circle {
-      offset-path: path("M20 70C38 20 49 20 100 20");
-      animation: along 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-  }
-
-  .piece--palette {
-    display: grid;
-    grid-template-columns: 2.2fr 1.4fr 1fr 1fr 0.7fr;
-
-    i:nth-child(1) { background-color: #e9e6df; }
-    i:nth-child(2) { background-color: #e2b33c; }
-    i:nth-child(3) { background-color: #d97757; }
-    i:nth-child(4) { background-color: #3178c6; }
-    i:nth-child(5) { background-color: #22221f; }
-  }
-
-  .piece--code {
-    font-size: calc(var(--tile-w) / 8);
-    color: #ff8a4c;
-  }
-
-  /* A selected frame with its size label, as in a design tool. */
-  .piece--select {
-    display: grid;
-    place-items: center;
-
-    span {
-      padding: 0.9em 1em;
-      outline: 1.5px solid #3178c6;
-      background:
-        linear-gradient(#3178c6 0 0) 0 0,
-        linear-gradient(#3178c6 0 0) 100% 0,
-        linear-gradient(#3178c6 0 0) 0 100%,
-        linear-gradient(#3178c6 0 0) 100% 100%;
-      background-size: 5px 5px;
-      background-repeat: no-repeat;
-    }
-  }
-
-  .piece--command {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2em;
-    padding: 0.8em;
-    color: var(--text-muted);
-
-    > * {
-      padding: 0.15em 0.6em;
-      border-radius: 6px;
-    }
-
-    b {
-      background-color: #5865f2;
-      color: #fff;
-      font-weight: 500;
-    }
-  }
-
-  .piece--bars {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6%;
-
-    i {
-      width: 6%;
-      height: 62%;
-      border-radius: 9em;
-      background-color: #ed8b00;
-      animation: bar 1.4s ease-in-out infinite alternate;
-    }
-
-    i:nth-child(2n) { animation-delay: -0.5s; }
-    i:nth-child(3n) { animation-delay: -0.9s; }
-    i:nth-child(5n) { animation-delay: -1.2s; }
-  }
-
-  .piece__slider {
-    position: relative;
-    width: 66%;
-    height: 4px;
-    border-radius: 9em;
-    background-color: var(--border-strong);
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: -0.65em auto auto 60%;
-      width: 1.5em;
-      height: 1.5em;
-      border-radius: 50%;
-      background-color: var(--text-strong);
-      animation: slide 6s ease-in-out infinite alternate;
-    }
-  }
-
-  .piece--glow {
-    display: grid;
-    place-items: center;
-    background: radial-gradient(circle at 50% 110%, #2f66d6, #0b1a3a 75%);
-    font-size: calc(var(--tile-w) / 5.5);
-    color: #dbe6ff;
-  }
-
-  .piece--grid {
-    display: grid;
-    grid-template: 1fr 1fr / 1.6fr 1fr;
-    gap: 0.7em;
-    padding: 1.1em;
-
-    i {
-      border-radius: 5px;
-      background-color: var(--border-strong);
-    }
-
-    i:first-child {
-      grid-row: span 2;
-      background-color: #539e43;
-    }
-  }
-
-  @keyframes caret {
-    50% { opacity: 0; }
-  }
-
-  @keyframes toggle-knob {
-    0%, 45% { translate: 2.2em 0; }
-    52%, 93% { translate: 0 0; }
-    100% { translate: 2.2em 0; }
-  }
-
-  @keyframes toggle-track {
-    0%, 45% { background-color: var(--text-strong); }
-    52%, 93% { background-color: var(--border-strong); }
-    100% { background-color: var(--text-strong); }
-  }
-
-  @keyframes along {
-    0% { offset-distance: 0%; }
-    70%, 100% { offset-distance: 100%; }
-  }
-
-  @keyframes bar {
-    from { scale: 1 0.25; }
-  }
-
-  @keyframes slide {
-    from { left: 0; }
-    to { left: 78%; }
-  }
-
-  .field__icon {
-    width: 50%;
-    height: 50%;
+  .field__tile--small {
+    width: calc(var(--tile-w) * 0.55);
+    aspect-ratio: 1;
   }
 
   /* Phones: the text fills the width, so the tiles live above and below it. */
   @media (max-width: 768px) {
     .field {
-      --tile-w: 124px;
+      --tile-w: 150px;
 
       mask:
         linear-gradient(#000 calc(50% - 210px), transparent calc(50% - 160px) calc(50% + 160px), #000 calc(50% + 210px)) intersect,
         linear-gradient(#000 82%, transparent);
-    }
-
-    .field__tile--icon {
-      --tile-w: 76px;
     }
   }
 
