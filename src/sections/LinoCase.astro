@@ -58,7 +58,6 @@ const photos = [
       </div>
       <div class="try__strip" id="strip" aria-hidden="true">{photos.flatMap(() => [<i />, <i />, <i />])}</div>
       <div class="try__bar">
-        <label class="switch"><input type="checkbox" role="switch" id="rule" checked /><span class="switch__track" aria-hidden="true"></span>{t("lino.color.rule")}</label>
         <button class="btn btn--quiet" id="copy" type="button" data-copy={t("lino.color.copy")} data-copied={t("lino.color.copied")} data-error={t("lino.color.copyError")}>{t("lino.color.copy")}</button>
       </div>
       <pre class="try__code" id="code" tabindex="0" role="region" aria-label={t("lino.color.variables")} data-empty={t("lino.color.empty")}></pre>
@@ -100,7 +99,7 @@ const photos = [
     else film.pause();
   }).observe(film);
 
-  // Palette: `dominantColors` from Lino (apps/web/src/palette/colors.ts), with the accent rule made optional.
+  // Palette: `dominantColors` from Lino (apps/web/src/palette/colors.ts).
   const hex2 = (n: number) => n.toString(16).padStart(2, "0");
   const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const toOklab = (red: number, green: number, blue: number) => {
@@ -111,7 +110,7 @@ const photos = [
     return { L: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, a: 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, b: 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s };
   };
   const tooClose = (x: any, y: any) => (x.L - y.L) ** 2 + (x.a - y.a) ** 2 + (x.b - y.b) ** 2 < 0.07 ** 2;
-  const dominant = (data: Uint8ClampedArray, n: number, rescue: boolean) => {
+  const dominant = (data: Uint8ClampedArray, n: number) => {
     const buckets = new Map<number, any>();
     let total = 0;
     for (let i = 0; i + 3 < data.length; i += 4) {
@@ -133,7 +132,7 @@ const photos = [
       if (picked.some((p) => tooClose(p.lab, c.lab))) continue;
       if (picked.push(c) === n) break;
     }
-    if (rescue && picked.length && picked.every((p) => p.chroma <= 0.04)) {
+    if (picked.length && picked.every((p) => p.chroma <= 0.04)) {
       const kept = picked.slice(0, -1), vivid = all.filter((c) => c.chroma >= 0.08);
       const share = (c: any) => vivid.reduce((sum, o) => (o.lab.a * c.lab.a + o.lab.b * c.lab.b >= 0.9 * o.chroma * c.chroma ? sum + o.weight : sum), 0);
       const accent = vivid.find((c) => share(c) >= Math.max(4 * 255, total * 0.05) && kept.every((p) => !tooClose(p.lab, c.lab)));
@@ -144,7 +143,7 @@ const photos = [
 
   // Each photo carries its spot on the board in data-spot (see the frontmatter).
   const photos: any[] = [...document.querySelectorAll<HTMLElement>(".photo")].map((el) => ({ el, ...JSON.parse(el.dataset.spot!) }));
-  const stage = $("stage"), board = $("board"), strip = $("strip"), rule = $("rule"), code = $("code"), status = $("try-status");
+  const stage = $("stage"), board = $("board"), strip = $("strip"), code = $("code"), status = $("try-status");
 
   const place = () => {
     const w = stage.clientWidth, bh = board.clientHeight, tray = stage.clientHeight - bh;
@@ -163,7 +162,7 @@ const photos = [
   const paint = (say = false) => {
     const seen = new Set<string>();
     for (const p of photos) {
-      const colors = rule.checked ? p.colors : p.plain;
+      const colors = p.colors;
       p.bars.forEach((bar: HTMLElement, i: number) => {
         const fresh = p.on && colors[i] && !seen.has(colors[i]);
         if (colors[i]) bar.style.backgroundColor = colors[i];
@@ -186,8 +185,7 @@ const photos = [
     await img.decode();
     sample.drawImage(img, 0, 0, 32, 32);
     const { data } = sample.getImageData(0, 0, 32, 32);
-    p.colors = dominant(data, 3, true);
-    p.plain = dominant(data, 3, false);
+    p.colors = dominant(data, 3);
   }));
   photos.forEach(drag);
   new ResizeObserver(place).observe(stage);
@@ -233,7 +231,6 @@ const photos = [
     p.el.addEventListener("click", () => { if (!moved) set(p, !p.on); moved = false; });
   }
 
-  rule.onchange = () => paint(true);
   $("copy").onclick = async (e: any) => {
     const button = e.currentTarget;
     try { await navigator.clipboard.writeText(code.textContent); button.textContent = button.dataset.copied; }
@@ -293,21 +290,12 @@ const photos = [
   .try__strip { display: flex; height: 56px; overflow: hidden; border-radius: 8px; background: var(--surface); }
   .try__strip i { flex: 0 0 0; transition: flex-grow .55s var(--ease-out), background-color .4s var(--ease-out); }
   .try__strip i.on { flex-grow: 1; }
-  .try__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 12px 0; }
+  .try__bar { display: flex; flex-wrap: wrap; justify-content: flex-end; margin: 12px 0; }
   .try__code { height: 176px; margin: 0; padding: 12px 14px; overflow: auto; border-radius: 8px; background: var(--surface); color: var(--text-muted); font: .8rem/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; }
   .note { font-size: .87rem; color: var(--text-subtle) !important; }
   @media (hover: hover) { .only-touch { display: none; } }
   @media (hover: none) { .only-mouse { display: none; } }
 
-  .switch { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
-  .switch input { position: absolute; opacity: 0; }
-  .switch__track { width: 36px; height: 20px; padding: 2px; border-radius: 999px; background: var(--border-strong); transition: background .2s var(--ease-out); }
-  .switch__track::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--text-strong); transition: translate .45s var(--ease-spring), background .2s var(--ease-out); }
-  .switch:hover .switch__track { background: #5c5a54; }
-  .switch input:checked + .switch__track { background: var(--text-strong); }
-  .switch input:checked + .switch__track::before { translate: 16px 0; background: var(--background); }
-  .switch:active .switch__track::before { scale: .9; }
-  .switch input:focus-visible + .switch__track { outline: 2px solid var(--text-strong); outline-offset: 3px; }
 
   @media (max-width: 768px) {
     .case { padding-top: 112px; }
@@ -315,7 +303,7 @@ const photos = [
     /* Small to the eye, 44px to the finger. */
     .film__toggle { right: 8px; bottom: 8px; min-height: 28px; padding: 0 12px; font-size: .8rem; }
     .film__toggle::after { content: ""; position: absolute; inset: -8px; }
-    .btn, .switch, .case__back, .case .link { min-height: 44px; }
+    .btn, .case__back, .case .link { min-height: 44px; }
     .link { display: inline-flex; align-items: center; }
     .try__stage { --board: 260px; --tray: 68px; }
   }

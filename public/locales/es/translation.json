@@ -48,7 +48,6 @@
       "title": "Cómo elige los colores",
       "text": "De cada foto saca los tres colores que más ocupan, después de juntar los tonos parecidos. El problema son las fotos como la de los girasoles, donde casi todo es pared y los tres salen grises. En esos casos cambia el último por un color vivo, siempre que esté en al menos el 5 % de la imagen.",
       "stage": "Fotos. Pulsa una para ponerla en el tablero o quitarla",
-      "rule": "Rescatar el color vivo",
       "copy": "Copiar CSS",
       "copied": "Copiado",
       "copyError": "No se pudo copiar",
@@ -57,7 +56,7 @@
       "count": "{n} colores en la paleta",
       "hintMouse": "Arrastra una foto al tablero, o púlsala.",
       "hintTouch": "Toca una foto para ponerla o quitarla.",
-      "note": "Si apagas el interruptor, los girasoles pierden el naranja y la tela pierde el morado. El cálculo es el mismo que usa Lino.",
+      "note": "El cálculo es el mismo que usa Lino.",
       "photos": {
         "sunflowers": "Girasoles",
         "fabric": "Tela",

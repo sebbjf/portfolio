@@ -48,7 +48,6 @@
       "title": "How it picks the colors",
       "text": "It groups similar tones and takes the three colors that cover the most of each photo. The trouble is photos like the sunflowers, where most of the picture is wall and all three come out gray. When that happens it swaps the last one for a vivid color, as long as that color is in at least 5% of the image.",
       "stage": "Photos. Press one to put it on the board or take it off",
-      "rule": "Rescue the vivid color",
       "copy": "Copy CSS",
       "copied": "Copied",
       "copyError": "Couldn’t copy",
@@ -57,7 +56,7 @@
       "count": "{n} colors in the palette",
       "hintMouse": "Drag a photo onto the board, or click it.",
       "hintTouch": "Tap a photo to put it on the board or take it off.",
-      "note": "If you turn the switch off, the sunflowers lose their orange and the fabric loses its purple. The calculation is the same one Lino uses.",
+      "note": "The calculation is the same one Lino uses.",
       "photos": {
         "sunflowers": "Sunflowers",
         "fabric": "Fabric",
