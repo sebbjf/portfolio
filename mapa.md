@@ -8,7 +8,7 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 |---|---|
 | Orden de las secciones de la página | `src/pages/index.astro` y `src/pages/es/index.astro` (siempre los dos) |
 | Hero (nombre, enlaces, hora, rol, lugar, disponibilidad) y el texto de presentación | `src/sections/AboutMe.astro` |
-| Placeholders que flotan detrás del hero (contenido, velocidad) | `src/components/HeroField.astro` |
+| Piezas que flotan detrás del hero (contenido, camino de cada una, velocidad) | `src/components/HeroField.astro`; dibujos en `HeroPiece.astro` y `src/utils/wire.ts` |
 | Barra de navegación superior | `src/sections/Header.astro` |
 | Selector de idioma (EN / ES) | `src/components/LanguageSelector.astro` |
 | Tecnologías (lista) | `src/consts/skills.js`; iconos en `public/img/technologies/` |
@@ -18,6 +18,7 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 | Premios | datos: `src/consts/awards.js`; vista: `src/sections/Awards.astro` |
 | Proyectos (lista) | `src/consts/projects.js`; capturas en `src/assets/projects/`, vídeos de hover en `public/videos/` |
 | Proyectos (tarjeta, hover, aparición) | `src/components/Project.astro`, `src/sections/Projects.astro` |
+| Página de Lino | vista y pieza de la paleta: `src/sections/LinoCase.astro`; textos: `lino.*` en `translation.json`; fotos en `public/img/lino/`, vídeo en `public/videos/lino-demo.mp4` |
 | Contacto, copiar email | `src/sections/Contact.astro` |
 | Pie de página | `src/sections/Footer.astro` |
 | Página 404 | `src/pages/404.astro` y `src/pages/es/404.astro` |
