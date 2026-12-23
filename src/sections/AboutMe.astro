@@ -221,16 +221,6 @@ const t = useTranslations(Astro.currentLocale);
     height: 7px;
     border-radius: 50%;
     background-color: var(--status);
-    animation: pulse 1800ms infinite;
-  }
-
-  @keyframes pulse {
-    0% {
-      box-shadow: 0 0 0 0 var(--status);
-    }
-    75% {
-      box-shadow: 0 0 0 6px transparent;
-    }
   }
 
   /* Only very narrow phones stack everything; wider ones keep identity on the left and state on the right. */
