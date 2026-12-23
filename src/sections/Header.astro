@@ -144,6 +144,18 @@ const t = useTranslations(Astro.currentLocale);
     display: block;
     padding: 4px 10px;
     border-radius: 999px;
+    transition:
+      background-color 0.2s var(--ease-out),
+      scale 0.14s var(--ease-out);
+
+    &:hover {
+      background-color: var(--tint-hover);
+    }
+
+    &:active {
+      background-color: var(--tint-active);
+      scale: 0.97;
+    }
   }
 
   .header__logo {

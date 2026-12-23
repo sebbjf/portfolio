@@ -19,7 +19,22 @@ const { title, description, noindex = false } = Astro.props;
 <html lang={Astro.currentLocale}>
   <head>
     <SEO title={title} description={description} noindex={noindex} />
-    <script is:inline>document.documentElement.classList.add("js");</script>
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      // The card and the film of Lino morph into each other (see styles.css). Any other navigation,
+      // like changing language, stays a plain page change. Inline: it must run before first paint.
+      addEventListener("pagereveal", ({ viewTransition }) => {
+        if (!viewTransition) return;
+        const isCase = (url) => /\/lino\/?$/.test(new URL(url).pathname);
+        const from = window.navigation?.activation?.from?.url;
+        if (from && isCase(from) !== isCase(location.href)) {
+          document.documentElement.classList.add("morphing");
+        } else {
+          viewTransition.ready.catch(() => {});
+          viewTransition.skipTransition();
+        }
+      });
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">{t("a11y.skipToContent")}</a>

@@ -55,7 +55,18 @@ const languages = [
     color: var(--text-strong);
     /* A pill, like the links beside it. */
     border-radius: 999px;
-    transition: background-color 0.2s var(--ease-out);
+    transition:
+      background-color 0.2s var(--ease-out),
+      scale 0.14s var(--ease-out);
+
+    & > :global(svg) {
+      transition: rotate 0.2s var(--ease-out);
+    }
+
+    /* The chevron points back up while the menu is open. */
+    &[aria-expanded="true"] > :global(svg) {
+      rotate: 180deg;
+    }
 
     &:hover,
     &[aria-expanded="true"] {
@@ -64,6 +75,7 @@ const languages = [
 
     &:active {
       background-color: var(--tint-active);
+      scale: 0.97;
     }
   }
 

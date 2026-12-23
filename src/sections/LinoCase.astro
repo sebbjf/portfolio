@@ -33,7 +33,7 @@ const photos = [
   </header>
 
   <figure class="film">
-    <video id="film" src="/videos/lino-demo.mp4" poster="/img/lino/demo.webp" width="1440" height="810" muted loop playsinline preload="metadata" aria-label={t("lino.film.label")}></video>
+    <video id="film" style="view-transition-name: project-lino" src="/videos/lino-demo.mp4" poster="/img/lino/demo.webp" width="1440" height="810" muted loop playsinline preload="metadata" aria-label={t("lino.film.label")}></video>
     <button class="film__toggle" id="film-toggle" type="button" data-play={t("lino.film.play")} data-pause={t("lino.film.pause")}>{t("lino.film.play")}</button>
   </figure>
 
@@ -58,7 +58,7 @@ const photos = [
       </div>
       <div class="try__strip" id="strip" aria-hidden="true">{photos.flatMap(() => [<i />, <i />, <i />])}</div>
       <div class="try__bar">
-        <button class="btn btn--quiet" id="copy" type="button" data-copy={t("lino.color.copy")} data-copied={t("lino.color.copied")} data-error={t("lino.color.copyError")}>{t("lino.color.copy")}</button>
+        <button class="btn btn--quiet" id="copy" type="button" data-copy={t("lino.color.copy")} data-copied={t("lino.color.copied")} data-error={t("lino.color.copyError")}><span class="btn__label">{t("lino.color.copy")}</span></button>
       </div>
       <pre class="try__code" id="code" tabindex="0" role="region" aria-label={t("lino.color.variables")} data-empty={t("lino.color.empty")}></pre>
       <p class="visually-hidden" id="try-status" aria-live="polite" data-count={t("lino.color.count")}></p>
@@ -81,6 +81,8 @@ const photos = [
 </article>
 
 <script>
+  import { swapLabel } from "../utils/swapLabel";
+
   const $ = (id: string) => document.getElementById(id) as any;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -231,11 +233,13 @@ const photos = [
     p.el.addEventListener("click", () => { if (!moved) set(p, !p.on); moved = false; });
   }
 
+  let resetCopy: ReturnType<typeof setTimeout>;
   $("copy").onclick = async (e: any) => {
-    const button = e.currentTarget;
-    try { await navigator.clipboard.writeText(code.textContent); button.textContent = button.dataset.copied; }
-    catch { button.textContent = button.dataset.error; }
-    setTimeout(() => (button.textContent = button.dataset.copy), 1500);
+    const button = e.currentTarget, show = (text: string) => swapLabel(button, button.firstElementChild, text);
+    try { await navigator.clipboard.writeText(code.textContent); show(button.dataset.copied); }
+    catch { show(button.dataset.error); }
+    clearTimeout(resetCopy);
+    resetCopy = setTimeout(() => show(button.dataset.copy), 1500);
   };
 </script>
 
@@ -264,6 +268,7 @@ const photos = [
   .btn:active { scale: .97; }
   .btn:focus-visible { border-radius: 999px; }
   .btn--quiet { background: var(--surface); color: var(--text); font-weight: 400; box-shadow: inset 0 0 0 1px var(--border); }
+  .btn__label { display: inline-block; white-space: nowrap; }
   .btn--quiet:hover { background: var(--surface-hover); color: var(--text-strong); }
   .link { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; transition: text-decoration-color .2s var(--ease-out); }
   .link:hover { text-decoration-color: currentColor; }
@@ -281,12 +286,13 @@ const photos = [
   .try__stage { --board: 300px; --tray: 84px; position: relative; height: calc(var(--board) + var(--tray)); }
   .try__board { position: absolute; inset: 0 0 auto; height: var(--board); border-radius: 8px; background: radial-gradient(rgb(247 245 240 / .11) 1px, transparent 1.2px) 0 0 / 18px 18px var(--surface); transition: box-shadow .2s var(--ease-out); }
   .try__board.is-target { box-shadow: inset 0 0 0 1px var(--border-strong); }
-  .photo { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); border-radius: 6px; cursor: grab; rotate: var(--r, 0deg); touch-action: manipulation; user-select: none; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .8); transition: left .55s var(--ease-spring), top .55s var(--ease-spring), width .45s var(--ease-out), height .45s var(--ease-out), rotate .45s var(--ease-out), filter .2s var(--ease-out); }
+  .photo { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); border-radius: 6px; cursor: grab; rotate: var(--r, 0deg); touch-action: manipulation; user-select: none; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .8); transition: left .55s var(--ease-spring), top .55s var(--ease-spring), width .45s var(--ease-out), height .45s var(--ease-out), rotate .45s var(--ease-out), filter .2s var(--ease-out), scale .16s var(--ease-out), box-shadow .16s var(--ease-out); }
   .photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none; }
   .photo[aria-pressed="false"] { filter: brightness(.72); }
   .photo:hover { filter: none; }
-  .photo:active { filter: brightness(.9); }
-  .photo.is-dragging { z-index: 5; cursor: grabbing; transition: width .3s var(--ease-out), height .3s var(--ease-out), rotate .3s var(--ease-out); }
+  .photo:active { filter: brightness(.9); scale: .98; }
+  /* Picked up: a little larger, with a deeper shadow. */
+  .photo.is-dragging { z-index: 5; cursor: grabbing; scale: 1.03; box-shadow: 0 16px 28px -10px rgb(0 0 0 / .85); transition: width .3s var(--ease-out), height .3s var(--ease-out), rotate .3s var(--ease-out), scale .16s var(--ease-out), box-shadow .16s var(--ease-out); }
   .try__strip { display: flex; height: 56px; overflow: hidden; border-radius: 8px; background: var(--surface); }
   .try__strip i { flex: 0 0 0; transition: flex-grow .55s var(--ease-out), background-color .4s var(--ease-out); }
   .try__strip i.on { flex-grow: 1; }

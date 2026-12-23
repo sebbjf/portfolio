@@ -206,6 +206,7 @@ const t = useTranslations(Astro.currentLocale);
     gap: 9px;
     justify-self: end;
     color: var(--text);
+    transition: color 0.2s var(--ease-out);
 
     &:hover {
       color: var(--text-strong);
@@ -221,6 +222,14 @@ const t = useTranslations(Astro.currentLocale);
     height: 7px;
     border-radius: 50%;
     background-color: var(--status);
+    transition: box-shadow 0.2s var(--ease-out);
+  }
+
+  /* Mouse only, so the halo doesn't stick after a tap. */
+  @media (hover: hover) {
+    .hero__status:hover .hero__status-dot {
+      box-shadow: 0 0 0 4px rgb(from var(--status) r g b / 0.22);
+    }
   }
 
   /* Only very narrow phones stack everything; wider ones keep identity on the left and state on the right. */

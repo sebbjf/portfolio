@@ -285,6 +285,36 @@ img {
   translate: none;
 }
 
+/* A card arriving through the page transition is already in place: it is what the film shrinks into. */
+.js.morphing [data-morph] {
+  opacity: 1;
+  filter: none;
+  translate: none;
+  transition: none;
+}
+
+/* Page transition between a project's card and its page: the screenshot grows into the film and
+   back. Both share a view-transition-name; Layout.astro limits it to that trip. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 350ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  /* The card is 16:10 and the film 16:9: both fill the moving frame instead of stretching. */
+  ::view-transition-old(project-lino),
+  ::view-transition-new(project-lino) {
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
 @media print {
   .js [data-reveal] {
     opacity: 1;

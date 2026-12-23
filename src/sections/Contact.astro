@@ -50,42 +50,23 @@ const channels = [
 </section>
 
 <script>
+  import { swapLabel } from "../utils/swapLabel";
+
   const $copy = document.getElementById("email-copy");
   const $status = document.getElementById("email-copy-status");
   const { email, copy, copied, copyError } = $copy.dataset;
   let resetTimeout: ReturnType<typeof setTimeout>;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const spring = getComputedStyle(document.documentElement).getPropertyValue("--ease-spring");
 
-  // The button morphs to the width of its new label instead of jumping.
   const $label = $copy.querySelector<HTMLElement>(".contact__copy-label");
-  const setLabel = (label: string) => {
-    const from = $copy.offsetWidth;
-    $label.textContent = label;
-    const to = $copy.offsetWidth;
-    if (reduceMotion.matches) return;
-    // The new label comes into focus: blur and a little scale, as it does for icon swaps.
-    $label.animate(
-      [
-        { opacity: 0, filter: "blur(4px)", scale: 0.8 },
-        { opacity: 1, filter: "blur(0)", scale: 1 },
-      ],
-      { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-    );
-    if (from === to) return;
-    // Clipped only while it moves: the touch hit area (::after) reaches outside the button.
-    $copy.style.overflow = "hidden";
-    $copy.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 450, easing: spring }).onfinish = () =>
-      $copy.style.removeProperty("overflow");
-  };
 
   const showResult = (message: string) => {
-    setLabel(message);
+    swapLabel($copy, $label, message);
     $status.textContent = message;
     clearTimeout(resetTimeout);
     resetTimeout = setTimeout(() => {
-      setLabel(copy);
+      swapLabel($copy, $label, copy);
       $status.textContent = "";
     }, 2000);
   };

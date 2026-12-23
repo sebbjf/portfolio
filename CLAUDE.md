@@ -28,6 +28,8 @@ This is a personal portfolio site (sebastianjf.com) built with Astro 7 and deplo
 
 **Lino page (`/lino`, `src/sections/LinoCase.astro`):** a project with `page` in `projects.js` opens its own page from its card instead of its `url`. Text lives under `lino.*` in the translations. The palette piece runs a copy of Lino's `dominantColors`. Don't invent personal reasons or decisions in the text; ask the owner.
 
+**Page transition (card ↔ `/lino`):** a native cross-document view transition grows the card's screenshot into the film and back. Both elements share the `view-transition-name` `project-lino`; the rules are in `styles.css` and the inline script in `Layout.astro` skips it for every other navigation. A new project page needs its name added in both places.
+
 **Scroll reveal:** elements with `data-reveal` fade in when they enter the viewport (`Layout.astro` sets `data-in`; the transition is in `styles.css`). `--i` staggers rows.
 
 **i18n (Astro's built-in `i18n` routing):** the locales are `en` (default, no prefix) and `es` (under `/es/`), configured in `astro.config.mjs`. Components get the language from `Astro.currentLocale`, which Astro derives from the URL.

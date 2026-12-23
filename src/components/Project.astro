@@ -55,9 +55,9 @@ const sizes =
 const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screenshot.width).concat(screenshot.width))];
 ---
 
-<li class="project" data-reveal style={`--i: ${index}`}>
+<li class="project" data-reveal data-morph={page && ""} style={`--i: ${index}`}>
   <a class="project__link" {...link}>
-    <span class="project__media">
+    <span class="project__media" style={page && `view-transition-name: project-${page.slice(1)}`}>
       <Image
         class="project__thumb"
         src={screenshot}
@@ -90,7 +90,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
             </ul>
           )
         }
-        <svg class="project__arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <svg class="project__arrow" style={page && "--nudge: 3px, 0px"} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
           <path d={page ? "M5 12h14M13 6l6 6-6 6" : "M7 17 17 7M8 7h9v9"} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
       </div>
@@ -275,6 +275,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     fill: currentColor;
   }
 
+  /* It nudges the way it points: up and out, or right (--nudge) when the card opens its own page. */
   .project__arrow {
     flex-shrink: 0;
     align-self: center;
@@ -291,7 +292,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
 
     .project__arrow {
       color: var(--text-strong);
-      transform: translate(2px, -2px);
+      transform: translate(var(--nudge, 2px, -2px));
     }
 
     .project__description {
@@ -323,7 +324,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
 
       .project__arrow {
         color: var(--text-strong);
-        transform: translate(2px, -2px);
+        transform: translate(var(--nudge, 2px, -2px));
       }
 
       .project__description {

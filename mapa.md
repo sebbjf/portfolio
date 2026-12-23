@@ -19,6 +19,8 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 | Proyectos (lista) | `src/consts/projects.js`; capturas en `src/assets/projects/`, vídeos de hover en `public/videos/` |
 | Proyectos (tarjeta, hover, aparición) | `src/components/Project.astro`, `src/sections/Projects.astro` |
 | Página de Lino | vista y pieza de la paleta: `src/sections/LinoCase.astro`; textos: `lino.*` en `translation.json`; fotos en `public/img/lino/`, vídeo en `public/videos/lino-demo.mp4` |
+| Transición entre la tarjeta y la página de Lino | `@view-transition` en `src/styles/styles.css` y script en `src/layouts/Layout.astro` |
+| Cambio de texto animado en botones de copiar | `src/utils/swapLabel.ts` |
 | Contacto, copiar email | `src/sections/Contact.astro` |
 | Pie de página | `src/sections/Footer.astro` |
 | Página 404 | `src/pages/404.astro` y `src/pages/es/404.astro` |
