@@ -1,20 +1,46 @@
 ---
-import Frontier from "./Frontier.astro";
+import type { ComponentProps } from "astro/types";
+import HeroPiece from "./HeroPiece.astro";
 
-// Decorative: tiles drift out of the depth behind the hero text. Most are empty placeholders for
-// now: put the real content inside each .field__tile. The shapes repeat in this order.
-const shapes = ["wide", "square", "tall", "small"];
-const FRONTIER = 3; // this one drifts to the lower right: clear of the text, and in view soon after loading
-const RECORD = 1; // a square tile that drifts to the lower left
-const tiles = Array.from({ length: 18 }, (_, i) => (i === FRONTIER ? "wide" : shapes[i % shapes.length]));
+// Decorative: tiles drift out of the depth behind the hero text, in this order (evenly spaced in depth).
+// `angle` is the direction each one leaves in, in degrees (0 right, 90 down); `phone` is the same on
+// phones, where only the bands above and below the text are free. The set was picked with a
+// simulation so tiles don't overlap and six to twelve show at once (five on the smallest phones):
+// moving one, or adding another, means checking the rest. Soft pieces (color, window, dither, switch,
+// record, water) alternate with the ones made of dots and lines.
+type Tile = {
+  shape: "wide" | "square" | "tall";
+  piece?: ComponentProps<typeof HeroPiece>["name"];
+  image?: string;
+  angle: number;
+  phone: number;
+};
+const tiles: Tile[] = [
+  { shape: "wide", piece: "ribbon", angle: 232, phone: 134 },
+  { shape: "square", piece: "color", angle: 47, phone: 89 },
+  { shape: "wide", piece: "motion", angle: 143, phone: 318 },
+  { shape: "wide", piece: "sheets", angle: 221, phone: 266 },
+  { shape: "wide", piece: "keys", angle: 135, phone: 222 },
+  { shape: "wide", piece: "window", angle: 72, phone: 126 },
+  { shape: "wide", piece: "swatches", angle: 303, phone: 86 },
+  { shape: "wide", piece: "page", angle: 314, phone: 225 },
+  { shape: "square", piece: "dither", angle: 38, phone: 53 },
+  { shape: "wide", piece: "scroll", angle: 217, phone: 285 },
+  { shape: "wide", piece: "switch", angle: 140, phone: 133 },
+  { shape: "wide", piece: "curve", angle: 233, phone: 95 },
+  { shape: "square", image: "record", angle: 65, phone: 318 },
+  { shape: "wide", piece: "sizes", angle: 314, phone: 246 },
+  { shape: "wide", piece: "relief", angle: 125, phone: 49 },
+  { shape: "tall", piece: "water", angle: 55, phone: 221 },
+];
 ---
 
 <div class="field" id="hero-field" aria-hidden="true">
   {
-    tiles.map((shape, i) => (
-      <div class={`field__tile field__tile--${shape}`}>
-        {i === FRONTIER && <Frontier />}
-        {i === RECORD && <img class="field__image" src="/img/hero/record.webp" alt="" width="440" height="440" />}
+    tiles.map(({ shape, piece, image, angle, phone }) => (
+      <div class={`field__tile field__tile--${shape}`} data-angle={angle} data-phone={phone}>
+        {piece && <HeroPiece name={piece} />}
+        {image && <img class="field__image" src={`/img/hero/${image}.webp`} alt="" decoding="async" />}
       </div>
     ))
   }
@@ -27,15 +53,17 @@ const tiles = Array.from({ length: 18 }, (_, i) => (i === FRONTIER ? "wide" : sh
 
   const CYCLE = 60; // seconds a tile takes from the back to the edge of the screen
   const NEAR = 0.3; // depth at which a tile leaves the screen (1 is the back)
-  const GOLDEN = 2.39996; // golden angle: neighbours in depth never share a direction
 
   // Each tile travels along a fixed ray towards the edge of a rectangle a bit larger than the field.
-  const rays = tiles.map((_, i) => {
-    const x = Math.cos(i * GOLDEN);
-    const y = Math.sin(i * GOLDEN);
+  const phone = window.matchMedia("(max-width: 768px)");
+  const aim = () => tiles.map((tile, i) => {
+    const angle = (Number(phone.matches ? tile.dataset.phone : tile.dataset.angle) * Math.PI) / 180;
+    const x = Math.cos(angle);
+    const y = Math.sin(angle);
     const reach = 0.64 / Math.max(Math.abs(x), Math.abs(y));
     return { x: x * reach, y: y * reach, tilt: ((i * 47) % 50) - 25 };
   });
+  let rays = aim();
 
   let width = 0;
   let height = 0;
@@ -93,6 +121,10 @@ const tiles = Array.from({ length: 18 }, (_, i) => (i === FRONTIER ? "wide" : sh
     update();
   }).observe($field);
   reduceMotion.addEventListener("change", update);
+  phone.addEventListener("change", () => {
+    rays = aim();
+    draw();
+  });
 
   boost = 26; // the tiles rush in on load, then settle into the drift
 
@@ -153,6 +185,7 @@ const tiles = Array.from({ length: 18 }, (_, i) => (i === FRONTIER ? "wide" : sh
     display: block;
     width: 100%;
     height: 100%;
+    object-fit: cover;
     border-radius: inherit;
     outline: 1px solid var(--border-strong);
     outline-offset: -1px;
@@ -165,11 +198,6 @@ const tiles = Array.from({ length: 18 }, (_, i) => (i === FRONTIER ? "wide" : sh
   .field__tile--tall {
     width: calc(var(--tile-w) * 0.75);
     aspect-ratio: 3 / 4;
-  }
-
-  .field__tile--small {
-    width: calc(var(--tile-w) * 0.55);
-    aspect-ratio: 1;
   }
 
   /* Phones: the text fills the width, so the tiles live above and below it. */
