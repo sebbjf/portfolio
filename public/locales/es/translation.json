@@ -27,6 +27,54 @@
   "projects": {
     "title": "Proyectos"
   },
+  "lino": {
+    "back": "Proyectos",
+    "lead": "Moodboard que exporta tu paleta y tus fuentes.",
+    "stack": "2026 · React, TypeScript, Fastify y Postgres",
+    "try": "Probar Lino",
+    "code": "Ver el código",
+    "backEnd": "Volver a los proyectos",
+    "film": {
+      "label": "Un cursor arrastra fotos a un tablero de Lino, pega el resto y las ordena en mosaico",
+      "play": "Reproducir",
+      "pause": "Pausar"
+    },
+    "intro": [
+      "Si guardas referencias para un diseño, luego te toca sacar los colores con el cuentagotas, buscar en las herramientas del navegador cómo se llama cada fuente y pasarlo todo a mano.",
+      "En Lino sueltas esas imágenes y enlaces en un tablero y exportas la paleta y las fuentes como variables CSS o como tema de Tailwind. No hace falta cuenta, porque el tablero se guarda en tu navegador, y también funciona sin conexión.",
+      "Lo programé con Claude Code."
+    ],
+    "color": {
+      "title": "Cómo elige los colores",
+      "text": "De cada foto saca los tres colores que más ocupan, después de juntar los tonos parecidos. El problema son las fotos como la de los girasoles, donde casi todo es pared y los tres salen grises. En esos casos cambia el último por un color vivo, siempre que esté en al menos el 5 % de la imagen.",
+      "stage": "Fotos. Pulsa una para ponerla en el tablero o quitarla",
+      "rule": "Rescatar el color vivo",
+      "copy": "Copiar CSS",
+      "copied": "Copiado",
+      "copyError": "No se pudo copiar",
+      "variables": "Variables CSS",
+      "empty": "Pon una foto en el tablero",
+      "count": "{n} colores en la paleta",
+      "hintMouse": "Arrastra una foto al tablero, o púlsala.",
+      "hintTouch": "Toca una foto para ponerla o quitarla.",
+      "note": "Si apagas el interruptor, los girasoles pierden el naranja y la tela pierde el morado. El cálculo es el mismo que usa Lino.",
+      "photos": {
+        "sunflowers": "Girasoles",
+        "fabric": "Tela",
+        "lantern": "Farol",
+        "bust": "Estatua",
+        "sun": "Sol",
+        "yellow": "Vestido amarillo"
+      }
+    },
+    "images": {
+      "title": "Cómo guarda las imágenes",
+      "text": [
+        "Al principio las imágenes iban dentro de cada tablero y se volvían a guardar todas con cualquier cambio. Con más de cien fotos iba lento. Ahora cada imagen se guarda una vez, aparte, y el tablero solo lleva su referencia.",
+        "Si borras una foto, el espacio no se libera hasta la próxima vez que abres Lino. Es así para que siempre puedas deshacer y recuperarla."
+      ]
+    }
+  },
   "contact": {
     "title": "Contacto",
     "text": "Busco prácticas. Si tienes un puesto, un proyecto o simplemente una pregunta, el email es la mejor forma de contactarme.",
@@ -41,6 +89,10 @@
     "home": {
       "title": "Sebastian Jamito · Desarrollador web",
       "description": "Estudiante de Desarrollo de Aplicaciones Web en Barcelona. Diseño interfaces, las desarrollo con Astro y React y me estoy iniciando en backend y machine learning."
+    },
+    "lino": {
+      "title": "Lino · Sebastian Jamito",
+      "description": "Cómo está hecho Lino, un moodboard que saca la paleta y las fuentes de tus referencias y las exporta a CSS o Tailwind."
     },
     "notFound": {
       "title": "Página no encontrada · Sebastian Jamito",

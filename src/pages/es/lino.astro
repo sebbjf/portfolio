@@ -1,0 +1,21 @@
+---
+import { useTranslations } from "../../utils/i18n";
+import Layout from "../../layouts/Layout.astro";
+import AuraLight from "../../components/AuraLight.astro";
+import Header from "../../sections/Header.astro";
+import LinoCase from "../../sections/LinoCase.astro";
+import Footer from "../../sections/Footer.astro";
+
+const t = useTranslations(Astro.currentLocale);
+---
+
+<Layout title={t("meta.lino.title")} description={t("meta.lino.description")}>
+  <AuraLight />
+  <div class="content">
+    <Header />
+    <main id="main">
+      <LinoCase />
+    </main>
+    <Footer />
+  </div>
+</Layout>

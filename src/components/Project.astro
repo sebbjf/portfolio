@@ -2,12 +2,14 @@
 import { Image } from "astro:assets";
 import Svg from "./Svg.astro";
 import skills from "../consts/skills.js";
+import { localizePath } from "../utils/i18n";
 
 interface Project {
   name: string;
   description: string;
   built_with: string[];
   url: string;
+  page?: string; // own page on this site; the card opens it instead of the url
   image: string;
   video?: string; // plays over the screenshot on hover or focus; on touch, once when scrolled into view
 }
@@ -18,6 +20,10 @@ interface Props {
 }
 
 const { projectData, index } = Astro.props;
+const { page } = projectData;
+const link = page
+  ? { href: localizePath(page, Astro.currentLocale) }
+  : { href: projectData.url, target: "_blank", rel: "noopener noreferrer", "aria-describedby": "new-tab-hint" };
 
 // Stack icons: the ones in Skills, plus a few that only projects use. A name without an icon is skipped.
 const stackIcons = new Map([
@@ -50,7 +56,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
 ---
 
 <li class="project" data-reveal style={`--i: ${index}`}>
-  <a class="project__link" href={projectData.url} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">
+  <a class="project__link" {...link}>
     <span class="project__media">
       <Image
         class="project__thumb"
@@ -85,7 +91,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
           )
         }
         <svg class="project__arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d={page ? "M5 12h14M13 6l6 6-6 6" : "M7 17 17 7M8 7h9v9"} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
       </div>
       <p class="project__description">{projectData.description}</p>

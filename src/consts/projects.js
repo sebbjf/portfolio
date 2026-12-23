@@ -18,6 +18,7 @@ const projects = [
     description: "Moodboard that exports your palette and fonts.",
     built_with: ["React", "TypeScript", "Tailwind"],
     url: "https://lino.sebastianjf.com/",
+    page: "/lino", // the card opens this page instead of the url
     image: "lino.jpg",
     video: "/videos/lino.mp4",
     translation: {

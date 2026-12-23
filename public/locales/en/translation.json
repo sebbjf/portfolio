@@ -27,6 +27,54 @@
   "projects": {
     "title": "Projects"
   },
+  "lino": {
+    "back": "Projects",
+    "lead": "Moodboard that exports your palette and fonts.",
+    "stack": "2026 · React, TypeScript, Fastify and Postgres",
+    "try": "Try Lino",
+    "code": "See the code",
+    "backEnd": "Back to projects",
+    "film": {
+      "label": "A cursor drags photos onto a Lino board, pastes the rest and arranges them as a mosaic",
+      "play": "Play",
+      "pause": "Pause"
+    },
+    "intro": [
+      "If you save references for a design, you then have to pick the colors with an eyedropper, look up each font's name in the browser's dev tools and copy everything over by hand.",
+      "In Lino you drop those images and links on a board and export the palette and fonts as CSS variables or a Tailwind theme. You don't need an account, because the board is saved in your browser, and it works offline too.",
+      "I built it with Claude Code."
+    ],
+    "color": {
+      "title": "How it picks the colors",
+      "text": "It groups similar tones and takes the three colors that cover the most of each photo. The trouble is photos like the sunflowers, where most of the picture is wall and all three come out gray. When that happens it swaps the last one for a vivid color, as long as that color is in at least 5% of the image.",
+      "stage": "Photos. Press one to put it on the board or take it off",
+      "rule": "Rescue the vivid color",
+      "copy": "Copy CSS",
+      "copied": "Copied",
+      "copyError": "Couldn’t copy",
+      "variables": "CSS variables",
+      "empty": "Put a photo on the board",
+      "count": "{n} colors in the palette",
+      "hintMouse": "Drag a photo onto the board, or click it.",
+      "hintTouch": "Tap a photo to put it on the board or take it off.",
+      "note": "If you turn the switch off, the sunflowers lose their orange and the fabric loses its purple. The calculation is the same one Lino uses.",
+      "photos": {
+        "sunflowers": "Sunflowers",
+        "fabric": "Fabric",
+        "lantern": "Lantern",
+        "bust": "Statue",
+        "sun": "Sun",
+        "yellow": "Yellow dress"
+      }
+    },
+    "images": {
+      "title": "How it stores images",
+      "text": [
+        "At first the images lived inside each board, and any change saved all of them again. With more than a hundred photos it was slow. Now each image is stored once, on its own, and the board only keeps a reference to it.",
+        "When you delete a photo, its space isn't freed until the next time you open Lino. It works that way so you can always undo and get it back."
+      ]
+    }
+  },
   "contact": {
     "title": "Contact",
     "text": "I’m looking for an internship. If you have a role, a project or just a question, email is the best way to reach me.",
@@ -41,6 +89,10 @@
     "home": {
       "title": "Sebastian Jamito · Web developer",
       "description": "Web Application Development student in Barcelona. I design interfaces, build them with Astro and React, and I'm getting into backend and machine learning."
+    },
+    "lino": {
+      "title": "Lino · Sebastian Jamito",
+      "description": "How Lino is built: a moodboard that pulls the palette and fonts from your references and exports them to CSS or Tailwind."
     },
     "notFound": {
       "title": "Page not found · Sebastian Jamito",
