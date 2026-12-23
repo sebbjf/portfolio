@@ -53,6 +53,7 @@ const tiles: Tile[] = [
 
   const CYCLE = 60; // seconds a tile takes from the back to the edge of the screen
   const NEAR = 0.3; // depth at which a tile leaves the screen (1 is the back)
+  const SHOW = 0.36; // size at which a tile starts to appear, already clear of the text
 
   // Each tile travels along a fixed ray towards the edge of a rectangle a bit larger than the field.
   const phone = window.matchMedia("(max-width: 768px)");
@@ -77,9 +78,9 @@ const tiles: Tile[] = [
       const { x, y, tilt } = rays[i]!;
       const px = x * width * p;
       const py = y * height * p;
-      const seen = Math.min(1, (p - NEAR) / 0.15);
+      const seen = Math.max(0, Math.min(1, (p - SHOW) / 0.05));
       tile.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${(tilt * (1.3 - p)).toFixed(2)}deg) scale(${p.toFixed(3)})`;
-      tile.style.opacity = (seen * (0.6 + 0.4 * p)).toFixed(3);
+      tile.style.opacity = (seen * (0.8 + 0.2 * p)).toFixed(3);
       tile.style.zIndex = String(Math.round(p * 100));
     });
   };
