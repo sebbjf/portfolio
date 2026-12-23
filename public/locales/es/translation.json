@@ -42,7 +42,7 @@
     "intro": [
       "Si guardas referencias para un diseño, luego te toca sacar los colores con el cuentagotas, buscar en las herramientas del navegador cómo se llama cada fuente y pasarlo todo a mano.",
       "En Lino sueltas esas imágenes y enlaces en un tablero y exportas la paleta y las fuentes como variables CSS o como tema de Tailwind. No hace falta cuenta, porque el tablero se guarda en tu navegador, y también funciona sin conexión.",
-      "Lo programé con Claude Code."
+      "Lo programé asistido por Claude Code."
     ],
     "color": {
       "title": "Cómo elige los colores",

@@ -42,7 +42,7 @@
     "intro": [
       "If you save references for a design, you then have to pick the colors with an eyedropper, look up each font's name in the browser's dev tools and copy everything over by hand.",
       "In Lino you drop those images and links on a board and export the palette and fonts as CSS variables or a Tailwind theme. You don't need an account, because the board is saved in your browser, and it works offline too.",
-      "I built it with Claude Code."
+      "I built it assisted by Claude Code."
     ],
     "color": {
       "title": "How it picks the colors",
