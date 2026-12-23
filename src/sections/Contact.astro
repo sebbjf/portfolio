@@ -39,7 +39,9 @@ const channels = [
         <li>
           <a class="contact__link" href={href} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">
             {label}
-            <span class="contact__arrow" aria-hidden="true">↗</span>
+            <svg class="contact__arrow" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
           </a>
         </li>
       ))
@@ -269,7 +271,8 @@ const channels = [
 
   .contact__arrow {
     display: inline-block;
-    margin-left: 2px;
+    margin-left: 4px;
+    vertical-align: -2px;
     color: var(--text-subtle);
     transition: transform 0.45s var(--ease-spring), color 0.2s var(--ease-out);
   }
