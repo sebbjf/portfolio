@@ -1,7 +1,7 @@
 ---
 // Floating pieces for the hero, all drawn live: light through a window that follows the real sun in
 // Barcelona, a light rolling down a surface by gradient descent, a web page that adapts from desktop to
-// phone, a glass switch, glints on water that follow the cursor, dithered clouds, a stack of sheets lifted
+// phone, a glass switch, glints on water, dithered clouds, a stack of sheets lifted
 // by a wave, a ribbon of lines and a stain of colour. The pieces about web and design (scroll, keys, sizes,
 // swatches, motion, curve) are in utils/wire.ts. Decorative; use each one once per page.
 interface Props {
@@ -34,7 +34,7 @@ const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 38
   glCanvas.width = glCanvas.height = SIDE;
   const gl = glCanvas.getContext("webgl");
   const HEAD = `precision highp float;
-  uniform vec2 size, mouse; uniform float time; uniform vec4 k;
+  uniform vec2 size; uniform float time; uniform vec4 k;
   float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
     return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
@@ -67,7 +67,7 @@ const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 38
     }`,
     water: `void main(){
       vec2 p = gl_FragCoord.xy / size.y; float aspect = size.x/size.y;
-      vec2 m = vec2(mouse.x*aspect, mouse.y);
+      vec2 m = vec2(.5*aspect, .5); // where the light falls
       float wave = fbm(vec2(p.x*3. + time*.06, p.y*13. - time*.14)), slow = fbm(p*1.4 + time*.03);
       vec3 c = mix(vec3(.115,.150,.185), vec3(.36,.45,.51), wave*.62 + slow*.35 + .22*p.y - .18);
       float path = exp(-9.*pow(p.x - m.x + .10*sin(p.y*5.), 2.)) * (.55 + .45*exp(-3.*pow(p.y - m.y, 2.)));
@@ -146,7 +146,7 @@ const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 38
     }`,
   };
   const programs: Record<string, { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> }> = {};
-  const shade = (name: string, target: CanvasRenderingContext2D, time: number, mouse = [0.5, 0.5], k = [0, 0]) => {
+  const shade = (name: string, target: CanvasRenderingContext2D, time: number, k = [0, 0]) => {
     if (!gl) return; // without WebGL the tile stays as a plain surface
     if (!programs[name]) {
       const program = gl.createProgram()!;
@@ -162,13 +162,12 @@ const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 38
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      programs[name] = { program, at: Object.fromEntries(["size", "mouse", "time", "k"].map((u) => [u, gl.getUniformLocation(program, u)])) };
+      programs[name] = { program, at: Object.fromEntries(["size", "time", "k"].map((u) => [u, gl.getUniformLocation(program, u)])) };
     }
     const { width, height } = target.canvas, { program, at } = programs[name]!;
     gl.viewport(0, 0, width, height);
     gl.useProgram(program);
     gl.uniform2f(at.size!, width, height);
-    gl.uniform2f(at.mouse!, mouse[0]!, mouse[1]!);
     gl.uniform1f(at.time!, time);
     gl.uniform4f(at.k!, k[0]!, k[1]!, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -367,15 +366,10 @@ const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 38
 
   /* ---------- Loop: only the pieces on screen, a third of them per frame (about 20 pictures a second each) ---------- */
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const goal = [0.5, 0.5], mouse = [0.5, 0.5];
-  window.addEventListener("pointermove", (e) => {
-    goal[0] = e.clientX / window.innerWidth;
-    goal[1] = 1 - e.clientY / window.innerHeight;
-  });
   const draws: Record<string, (ctx: CanvasRenderingContext2D, time: number, dt: number) => void> = {
     window: (ctx, time) => {
       const { height, angle } = sun();
-      shade("window", ctx, time, undefined, [height, Math.max(-1, Math.min(1, -angle / 1.2))]);
+      shade("window", ctx, time, [height, Math.max(-1, Math.min(1, -angle / 1.2))]);
     },
     relief: (ctx, _, dt) => {
       if (dt) fall();
@@ -383,11 +377,11 @@ const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 38
       drawRelief(ctx);
     },
     page: (ctx, time) => drawPage(ctx, time),
-    water: (ctx, time) => shade("water", ctx, time + 40, mouse),
+    water: (ctx, time) => shade("water", ctx, time + 40),
     dither: (ctx, time) => shade("dither", ctx, time + 20),
     sheets: (ctx, time) => drawSheets(ctx, time + 6),
     ribbon: (ctx, time) => drawRibbon(ctx, time + 6),
-    switch: (ctx, time) => shade("switch", ctx, time, undefined, [swing(time + 4.5, 3.6, 0.7), 0]),
+    switch: (ctx, time) => shade("switch", ctx, time, [swing(time + 4.5, 3.6, 0.7), 0]),
     color: (ctx, time) => shade("color", ctx, time + 6),
     // Each starts at a moment that also works as a still picture
     scroll: (ctx, time) => drawScroll(ctx, time + 6),
@@ -406,7 +400,6 @@ const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 38
     const dt = Math.min(0.06, (now - last) / 1000);
     last = now;
     elapsed += dt;
-    for (const i of [0, 1]) mouse[i]! += (goal[i]! - mouse[i]!) * (1 - Math.exp(-dt * 4));
     turnOf = (turnOf + 1) % TURNS;
     pieces.filter((piece) => piece.seen).forEach(({ ctx, draw }, i) => i % TURNS === turnOf && draw(ctx, elapsed, dt * TURNS));
   };
