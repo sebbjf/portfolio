@@ -3,21 +3,21 @@
 // Barcelona, a light rolling down a surface by gradient descent, a web page that adapts from desktop to
 // phone, a glass switch, glints on water, dithered clouds, a stack of sheets lifted
 // by a wave, a ribbon of lines and a stain of colour. The pieces about web and design (scroll, keys, sizes,
-// swatches, motion, curve) are in utils/wire.ts. Decorative; use each one once per page.
+// swatches, motion, curve, layers, carousel, text, columns, elevation, corners) are in utils/wire.ts. Decorative; use each one once per page.
 interface Props {
-  name: "window" | "relief" | "page" | "water" | "dither" | "sheets" | "ribbon" | "switch" | "color" | "scroll" | "keys" | "sizes" | "swatches" | "motion" | "curve";
+  name: "window" | "relief" | "page" | "water" | "dither" | "sheets" | "ribbon" | "switch" | "color" | "scroll" | "keys" | "sizes" | "swatches" | "motion" | "curve" | "layers" | "carousel" | "text" | "columns" | "elevation" | "corners";
 }
 
 const { name } = Astro.props;
 const drawn = [512, 384];
-const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 384], water: [288, 384], dither: [288, 288], sheets: [512, 384], ribbon: [512, 384], switch: [384, 288], color: [288, 288], scroll: drawn, keys: drawn, sizes: drawn, swatches: drawn, motion: drawn, curve: drawn }[name];
+const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 384], water: [288, 384], dither: [288, 288], sheets: [512, 384], ribbon: [512, 384], switch: [384, 288], color: [288, 288], scroll: drawn, keys: drawn, sizes: drawn, swatches: drawn, motion: drawn, curve: drawn, layers: drawn, carousel: drawn, text: drawn, columns: drawn, elevation: drawn, corners: drawn }[name];
 ---
 
 <canvas class="piece" data-piece={name} width={width} height={height}></canvas>
 
 <script>
   import { add, flush, glow } from "../utils/glow";
-  import { drawCurve, drawKeys, drawMotion, drawScroll, drawSizes, drawSwatches } from "../utils/wire";
+  import { drawCarousel, drawColumns, drawCorners, drawCurve, drawElevation, drawKeys, drawLayers, drawMotion, drawScroll, drawSizes, drawSwatches, drawText } from "../utils/wire";
 
   /* ---------- Barcelona: height of the sun (degrees) and hour angle (radians, negative in the morning) ---------- */
   const sun = (now = new Date()) => {
@@ -364,7 +364,7 @@ const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 38
     });
   };
 
-  /* ---------- Loop: only the pieces on screen, a third of them per frame (about 20 pictures a second each) ---------- */
+  /* ---------- Loop: only the pieces that can be seen, about three per frame, so the drift stays smooth ---------- */
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const draws: Record<string, (ctx: CanvasRenderingContext2D, time: number, dt: number) => void> = {
     window: (ctx, time) => {
@@ -390,9 +390,14 @@ const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 38
     swatches: (ctx, time) => drawSwatches(ctx, time + 6),
     motion: (ctx, time) => drawMotion(ctx, time + 2.5),
     curve: (ctx, time) => drawCurve(ctx, time + 4.5),
+    layers: (ctx, time) => drawLayers(ctx, time + 6),
+    carousel: (ctx, time) => drawCarousel(ctx, time + 6),
+    text: (ctx, time) => drawText(ctx, time + 6),
+    columns: (ctx, time) => drawColumns(ctx, time + 6),
+    elevation: (ctx, time) => drawElevation(ctx, time + 6),
+    corners: (ctx, time) => drawCorners(ctx, time + 6),
   };
   const pieces = [...document.querySelectorAll<HTMLCanvasElement>("[data-piece]")].map((canvas) => ({ canvas, ctx: canvas.getContext("2d", { willReadFrequently: ["sheets", "ribbon"].includes(canvas.dataset.piece!) })!, draw: draws[canvas.dataset.piece!]!, seen: false }));
-  const TURNS = 3;
   let frame = 0, last = 0, elapsed = 0, turnOf = 0;
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
@@ -400,8 +405,11 @@ const [width, height] = { window: [384, 288], relief: [512, 384], page: [512, 38
     const dt = Math.min(0.06, (now - last) / 1000);
     last = now;
     elapsed += dt;
-    turnOf = (turnOf + 1) % TURNS;
-    pieces.filter((piece) => piece.seen).forEach(({ ctx, draw }, i) => i % TURNS === turnOf && draw(ctx, elapsed, dt * TURNS));
+    // A tile still at the back of the hero field is transparent: not worth drawing yet.
+    const live = pieces.filter((piece) => piece.seen && piece.canvas.parentElement!.style.opacity !== "0.000");
+    const turns = Math.max(3, Math.ceil(live.length / 3));
+    turnOf = (turnOf + 1) % turns;
+    live.forEach(({ ctx, draw }, i) => i % turns === turnOf && draw(ctx, elapsed, dt * turns));
   };
   const update = () => {
     cancelAnimationFrame(frame);

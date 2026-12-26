@@ -1,6 +1,7 @@
 // Hero pieces about building and designing for the web, drawn in 3D with dots and fine lines on a
 // 640 x 480 stage: an endless page on a roller, a keyboard that types the domain, the frames from a phone
-// to a wide screen, a fan of swatches, the frames of an animation and a curve with its handles.
+// to a wide screen, a fan of swatches, the frames of an animation, a curve with its handles, the layers
+// of a page, a carousel, a paragraph reflowing, a grid of twelve, a card with its shadow and rounding corners.
 type Ctx = CanvasRenderingContext2D;
 type Point = readonly [x: number, y: number, scale: number, depth: number];
 type RGB = [number, number, number];
@@ -228,5 +229,177 @@ export const drawCurve = (ctx: Ctx, time: number) => {
     ctx.rect(anchor[0] - 5, anchor[1] - 5, 10, 10);
     fill(ctx, GROUND, 1);
     stroke(ctx, ink(1), 1, 2);
+  }
+};
+
+/* ---------- Layers: the same page pulled apart, as in a 3D inspector ---------- */
+type Box = readonly [left: number, top: number, right: number, bottom: number];
+const cover = (x: number, y: number, [left, top, right, bottom]: Box) => smooth(Math.min(x - left, right - x, y - top, bottom - y) / 0.03 + 0.5);
+const LAYERS: { base: number; boxes: [Box, number][] }[] = [
+  { base: 0.11, boxes: [] },
+  { base: 0, boxes: [[[-0.1, -0.72, 1.3, 0.22], 0.7], ...[0, 1, 2].map((i): [Box, number] => [[-1.3 + i * 0.9, 0.42, -0.5 + i * 0.9, 0.84], 0.45])] },
+  { base: 0, boxes: [[[-1.3, -0.7, -0.35, -0.48], 0.9], [[-1.3, -0.32, -0.45, -0.22], 0.6], [[-1.3, -0.12, -0.65, -0.02], 0.6]] },
+  { base: 0, boxes: [[[-1.3, 0.1, -0.85, 0.27], 1]] },
+];
+const CORNERS = [[-1.5, -1], [1.5, -1], [1.5, 1], [-1.5, 1]] as const;
+export const drawLayers = (ctx: Ctx, time: number) => {
+  stage(ctx);
+  const project = camera(-0.62 + 0.1 * Math.sin(time * 0.17), 0.52, 5.4, 0.53, 600), STEP = 0.075;
+  const open = mix(0.1, 0.62, smooth(0.5 - 0.62 * Math.cos(time * 0.42)));
+  const at = (x: number, y: number, i: number) => project(x, (i - 1.5) * open, y);
+  LAYERS.forEach(({ base, boxes }, i) => {
+    if (i) for (const [a, b] of CORNERS) {
+      trace(ctx, [at(a, b, i - 1), at(a, b, i)]);
+      stroke(ctx, ink(0.5), 0.16, 1.2);
+    }
+    trace(ctx, CORNERS.map(([a, b]) => at(a, b, i)), true);
+    fill(ctx, GROUND, 0.3);
+    stroke(ctx, ink(0.25 + 0.22 * i), 0.22 + 0.1 * i, 1.2);
+    for (let y = -0.94; y < 1; y += STEP) for (let x = -1.44; x < 1.47; x += STEP) {
+      const value = Math.max(0, ...boxes.map(([box, bright]) => cover(x, y, box) * bright));
+      const [px, py, scale] = at(x, y, i);
+      dot(ctx, px, py, (0.017 + 0.016 * value) * scale, 0.12 + value * 0.95, base + (i ? 0.05 : 0.12) + value * 0.85, i === 3 || (i === 1 && y < 0.3) ? 1 : 0);
+    }
+  });
+};
+
+/* ---------- Carousel: cards in a ring that light up as they pass in front ---------- */
+export const drawCarousel = (ctx: Ctx, time: number) => {
+  stage(ctx);
+  const project = camera(0, 0.3, 6.2, 0.52, 820), COUNT = 11, LINES = 26, RING = 1.72;
+  const cards = Array.from({ length: COUNT }, (_, i) => ({ i, angle: (i / COUNT) * TAU + time * 0.16 })).sort((a, b) => Math.cos(a.angle) - Math.cos(b.angle));
+  for (const { i, angle } of cards) {
+    const sin = Math.sin(angle), cos = Math.cos(angle), light = smooth((cos + 0.15) / 1.15);
+    const at = (u: number, v: number) => project(sin * RING + u * 0.46 * cos, v * 0.64 + 0.05 * Math.sin(time * 0.5 + i), cos * RING - u * 0.46 * sin);
+    trace(ctx, [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], true);
+    fill(ctx, GROUND, 0.84);
+    for (let k = 0; k <= LINES; k++) {
+      const v = 1 - (2 * k) / LINES, picture = k < 15, edge = k === 0 || k === LINES;
+      // Under the picture: a title and two lines of text.
+      const reach = picture || edge ? 1 : k < 18 ? 0 : k < 20 ? 0.45 : k < 22 ? 0.7 : k < 24 ? 0.1 : 0;
+      if (!reach) continue;
+      const shade = picture ? 0.5 + 0.5 * Math.sin(k * 0.42 - time * 0.7 + i * 1.7) : 0.35;
+      trace(ctx, [at(edge ? -1 : -0.86, v), at(edge ? 1 : reach * 0.86, v)]);
+      stroke(ctx, ink((0.15 + 0.85 * light) * (picture ? shade : 0.8), picture && i % 3 === 0 ? 2 : picture && i % 3 === 1 ? 1 : 0), edge ? 0.25 + 0.6 * light : (0.1 + 0.75 * light * shade) * (picture ? 1 : 0.8), (picture ? 2.1 : 2.6) * at(0, 0)[2] * 0.0042);
+    }
+    for (const side of [-1, 1]) {
+      trace(ctx, [at(side, -1), at(side, 1)]);
+      stroke(ctx, ink(0.2 + 0.7 * light), 0.16 + 0.6 * light, 1.3);
+    }
+  }
+};
+
+/* ---------- Text: a paragraph that reflows as the page changes width ---------- */
+let seed = 11;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// Each word eases towards its place, so it remembers where it is and when it was last drawn.
+const words = Array.from({ length: 150 }, (_, i) => ({ length: 0.09 + random() * 0.24, link: i % 17 === 9 || i % 17 === 10, x: NaN, y: NaN }));
+let drawnAt = -1;
+export const drawText = (ctx: Ctx, time: number) => {
+  stage(ctx);
+  const width = mix(1.15, 2.75, smooth(0.5 - 0.6 * Math.cos(time * 0.45)));
+  const project = camera(-0.36 + 0.05 * Math.sin(time * 0.2), 0.74, 5.6, 0.5, 760);
+  const step = drawnAt < 0 || Math.abs(time - drawnAt) > 0.5 ? 1 : 1 - Math.exp(-(time - drawnAt) * 5);
+  drawnAt = time;
+  let next = 0, row = 0;
+  for (const word of words) {
+    if (next + word.length > width) [next, row] = [0, row + 1];
+    const tx = next - width / 2, ty = row;
+    next += word.length + 0.075;
+    word.x = Number.isNaN(word.x) ? tx : mix(word.x, tx, step);
+    word.y = Number.isNaN(word.y) ? ty : mix(word.y, ty, step);
+    const z = -1.5 + word.y * 0.205, move = clamp(Math.hypot(tx - word.x, ty - word.y) * 1.6), fade = smooth((1.75 - z) / 0.5);
+    const wave = 0.5 + 0.5 * Math.sin(word.x * 1.3 - word.y * 0.5 + time * 0.5);
+    for (let u = 0; u <= word.length + 0.001; u += 0.036) for (const v of [-0.036, 0, 0.036]) {
+      const [px, py, scale] = project(word.x + u, 0.3 * Math.sin(move * Math.PI), z + v);
+      dot(ctx, px, py, (0.0105 + 0.0039 * move) * scale, word.link ? 1 : 0.32 + 0.45 * wave + 0.3 * move, fade * (word.link ? 0.95 : 0.45 + 0.35 * wave), word.link ? 2 : 0);
+    }
+  }
+  for (const side of [-1, 1]) {
+    trace(ctx, [project(side * (width / 2 + 0.1), 0, -1.62), project(side * (width / 2 + 0.1), 0, 1.6)]);
+    stroke(ctx, ink(0.6, 1), 0.42, 1.4);
+  }
+};
+
+/* ---------- Columns: the blocks of a page finding their place on a grid of twelve ---------- */
+// First column, columns wide, top and height of each block, in three layouts.
+const GRIDS = [
+  [[0, 12, 0, 3], [0, 4, 3.3, 3], [4, 4, 3.3, 3], [8, 4, 3.3, 3], [0, 7, 6.6, 2], [7, 5, 6.6, 2]],
+  [[0, 5, 0, 5.2], [5, 7, 0, 2.45], [5, 7, 2.75, 2.45], [0, 3, 5.5, 3.1], [3, 3, 5.5, 3.1], [6, 6, 5.5, 3.1]],
+  [[3, 6, 0, 1.6], [0, 8, 1.9, 4.2], [8, 4, 1.9, 2], [8, 4, 4.2, 1.9], [0, 4, 6.4, 2.2], [4, 8, 6.4, 2.2]],
+];
+const BRIGHT = [0.85, 0.6, 0.45, 0.45, 0.7, 0.5];
+export const drawColumns = (ctx: Ctx, time: number) => {
+  stage(ctx);
+  const project = camera(-0.46 + 0.06 * Math.sin(time * 0.2), 0.74, 5.8, 0.5, 790), U = 0.262, HOLD = 5;
+  const turn = Math.floor(time / HOLD), from = GRIDS[turn % 3]!, to = GRIDS[(turn + 1) % 3]!;
+  for (let column = 0; column < 12; column++) {
+    const left = (column - 6) * U + 0.022, right = left + U - 0.044;
+    trace(ctx, [project(left, 0, -1.4), project(right, 0, -1.4), project(right, 0, 1.4), project(left, 0, 1.4)], true);
+    fill(ctx, ink(0.7, 2), 0.07);
+    stroke(ctx, ink(0.5, 2), 0.26, 1);
+  }
+  from.forEach((block, i) => {
+    const moved = smooth((time - turn * HOLD - 2.6 - i * 0.13) / 1.3), lift = Math.sin(moved * Math.PI), up = 0.05 + 0.34 * lift;
+    const [first, span, top, tall] = block.map((v, n) => mix(v, to[i]![n]!, moved)) as [number, number, number, number];
+    const left = (first - 6) * U + 0.022, right = (first + span - 6) * U - 0.022, near = -1.28 + top * 0.295, far = near + tall * 0.295;
+    const warm = i === 1 || i === 4 ? 1 : 0;
+    const edge = [project(left, up, near), project(right, up, near), project(right, up, far), project(left, up, far)];
+    trace(ctx, edge, true);
+    fill(ctx, GROUND, 0.8);
+    const across = Math.max(2, Math.round((right - left) / 0.062)), deep = Math.max(2, Math.round((far - near) / 0.062));
+    for (let a = 0; a <= across; a++) for (let b = 0; b <= deep; b++) {
+      const [px, py, scale] = project(mix(left, right, a / across), up, mix(near, far, b / deep));
+      const tone = BRIGHT[i]! * (0.62 + 0.38 * Math.sin(a * 0.22 + b * 0.3 - time * 0.6 + i));
+      dot(ctx, px, py, (0.0078 + 0.0039 * tone) * scale, tone + 0.1, 0.3 + 0.65 * tone, warm);
+    }
+    trace(ctx, edge, true);
+    stroke(ctx, ink(0.8, warm), 0.35 + 0.5 * lift, 1.3);
+  });
+};
+
+/* ---------- Elevation: a card rising and falling over its shadow ---------- */
+// Signed distance to a rounded rectangle around the origin.
+const outside = (x: number, y: number, w: number, h: number, radius: number) => {
+  const a = Math.abs(x) - w + radius, b = Math.abs(y) - h + radius;
+  return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - radius;
+};
+export const drawElevation = (ctx: Ctx, time: number) => {
+  stage(ctx);
+  const project = camera(-0.52 + 0.06 * Math.sin(time * 0.2), 0.62, 5.8, 0.58, 800), raised = smooth(0.5 - 0.62 * Math.cos(time * 0.5));
+  const height = mix(0.1, 1, raised), blur = 0.05 + 0.42 * raised;
+  for (let z = -1.76; z < 1.8; z += 0.088) for (let x = -2.1; x < 2.12; x += 0.088) {
+    const shadow = smooth(0.5 + outside(x - 0.22 * height, z - 0.16 * height, 0.92, 0.62, 0.16) / (2 * blur));
+    const fade = smooth(Math.min((2.1 - Math.abs(x)) / 0.7, (1.76 - Math.abs(z)) / 0.6)), light = Math.exp(-((x + 1.1) ** 2 + (z + 0.9) ** 2) * 0.35);
+    const [px, py, scale] = project(x, 0, z);
+    dot(ctx, px, py, (0.004 + 0.008 * shadow) * scale, 0.1 + 0.62 * light * shadow, fade * (0.05 + shadow * (0.32 + 0.55 * light)));
+  }
+  const card = rounded(0.92, 0.62, 0.16, 8);
+  for (const thick of [-0.045, 0]) {
+    trace(ctx, card.map(([a, c]) => project(a, height + thick, c)), true);
+    fill(ctx, "#191817", 0.94);
+    stroke(ctx, ink(thick ? 0.4 : 0.95, 1), thick ? 0.4 : 0.9, 1.5);
+  }
+  for (let z = -0.54; z < 0.56; z += 0.058) for (let x = -0.84; x < 0.86; x += 0.058) {
+    if (outside(x, z, 0.86, 0.56, 0.12) > 0) continue;
+    const picture = z < 0.12, line = z > 0.2 && ((z < 0.29 && x < 0.35) || (z > 0.36 && z < 0.45 && x < -0.05));
+    const tone = picture ? 0.45 + 0.5 * Math.sin(x * 2.2 + z * 3 + time * 0.4) * Math.cos(z * 2 - x) : line ? 0.9 : 0;
+    const [px, py, scale] = project(x, height, z);
+    dot(ctx, px, py, (0.0068 + 0.0044 * tone) * scale, 0.15 + tone * 0.9, 0.22 + 0.75 * Math.max(0, tone), picture ? 1 : 0);
+  }
+};
+
+/* ---------- Corners: a wave that rounds squares into circles and back ---------- */
+export const drawCorners = (ctx: Ctx, time: number) => {
+  stage(ctx);
+  const project = camera(-0.44 + 0.06 * Math.sin(time * 0.2), 0.78, 5.8, 0.5, 830);
+  for (let row = 0; row < 5; row++) for (let column = 0; column < 7; column++) {
+    const x = (column - 3) * 0.5, z = (row - 2) * 0.5, round = smooth(0.5 + 0.75 * Math.sin(x * 1.15 + z * 1.5 - time * 0.85));
+    for (let ring = 0; ring < 5; ring++) {
+      const size = 0.205 * (1 - ring * 0.19);
+      trace(ctx, rounded(size, size, size * round, 7).map(([a, b]) => project(x + a, 0.02 + round * 0.2, z + b)), true);
+      if (!ring) fill(ctx, GROUND, 0.9);
+      stroke(ctx, ink(0.22 + 0.75 * round - ring * 0.05, round > 0.5 ? 1 : 0), (0.34 + 0.62 * round) * (1 - ring * 0.12), 1.25 + 0.5 * round);
+    }
   }
 };
