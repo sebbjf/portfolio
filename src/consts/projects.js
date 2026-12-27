@@ -28,14 +28,16 @@ const projects = [
     },
   },
   {
-    name: "wtxted",
-    description: "Text editor that runs in the terminal on Unix-like systems.",
-    built_with: ["Rust"],
-    url: "https://github.com/sebbjf/wtxted",
-    image: "wtxted.jpg",
+    name: "Tilt UI",
+    description: "React components for actions that can wait, fail or be undone.",
+    built_with: ["React", "TypeScript", "Tailwind"],
+    url: "https://github.com/sebbjf/tilt-ui",
+    page: "/tilt-ui",
+    image: "tilt-ui.jpg",
+    video: "/videos/tilt-ui-hover.mp4",
     translation: {
       es: {
-        description: "Editor de texto que funciona en la terminal de sistemas tipo Unix.",
+        description: "Componentes de React para acciones que pueden tardar, fallar o deshacerse.",
       },
     },
   },
@@ -52,14 +54,14 @@ const projects = [
     },
   },
   {
-    name: "Tilt UI",
-    description: "React components for actions that can wait, fail or be undone.",
-    built_with: ["React", "TypeScript", "Tailwind"],
-    url: "https://github.com/sebbjf/tilt-ui",
-    image: "tilt-ui.jpg",
+    name: "wtxted",
+    description: "Text editor that runs in the terminal on Unix-like systems.",
+    built_with: ["Rust"],
+    url: "https://github.com/sebbjf/wtxted",
+    image: "wtxted.jpg",
     translation: {
       es: {
-        description: "Componentes de React para acciones que pueden tardar, fallar o deshacerse.",
+        description: "Editor de texto que funciona en la terminal de sistemas tipo Unix.",
       },
     },
   },

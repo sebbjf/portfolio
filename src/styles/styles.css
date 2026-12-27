@@ -309,7 +309,9 @@ img {
 
   /* The card is 16:10 and the film 16:9: both fill the moving frame instead of stretching. */
   ::view-transition-old(project-lino),
-  ::view-transition-new(project-lino) {
+  ::view-transition-new(project-lino),
+  ::view-transition-old(project-tilt-ui),
+  ::view-transition-new(project-tilt-ui) {
     height: 100%;
     object-fit: cover;
   }

@@ -96,6 +96,10 @@
     "notFound": {
       "title": "Page not found · Sebastian Jamito",
       "description": "This page could not be found."
+    },
+    "tilt": {
+      "title": "Tilt UI · Sebastian Jamito",
+      "description": "React components for actions that can wait, fail or be undone."
     }
   },
   "a11y": {
@@ -108,5 +112,85 @@
     "code": "404",
     "text": "This page could not be found.",
     "back": "Back to home"
+  },
+  "tilt": {
+    "back": "Projects",
+    "lead": "React components for handling async interactions.",
+    "stack": "2026 · React, TypeScript and Tailwind CSS",
+    "try": "Explore Tilt UI",
+    "code": "See the code",
+    "backEnd": "Back to projects",
+    "alt": "Tilt UI homepage with interactive component previews.",
+    "film": {
+      "label": "Tilt UI demo showing Undo List, Photo Folder and Metric Card.",
+      "play": "Play",
+      "pause": "Pause"
+    },
+    "intro": [
+      "A save button needs a bit more work than it seems. You have to disable it while the request is running, decide when to show a spinner and let the user try again if something goes wrong. I built Tilt UI to avoid writing that logic over and over.",
+      "There are 53 React components in the library, including tables and panels. You pass them the functions that talk to your backend, and they take care of the interaction states."
+    ],
+    "undo": {
+      "title": "Undo without a second request",
+      "text": "When you archive a row in UndoList, it disappears from the screen. The component remembers where it was and waits five seconds after the last archive before calling the server. If you press Undo in that time, the row comes back without sending a request at all.",
+      "label": "Inbox demo",
+      "works": "Works",
+      "slow": "Slow",
+      "fails": "Fails",
+      "reset": "Reset",
+      "archive": "Archive",
+      "undo": "Undo",
+      "empty": "Nothing left here",
+      "pending": "{n} archived",
+      "saving": "Archiving…",
+      "success": "Archive complete.",
+      "error": "Could not archive. The items are back.",
+      "undone": "Archive undone.",
+      "note": "Try archiving a few rows. Select Fails and let the countdown finish to see them return to their original positions.",
+      "items": [
+        [
+          "Invoice 1042",
+          "Billing"
+        ],
+        [
+          "Trip to Lisbon",
+          "Bookings"
+        ],
+        [
+          "Lunch on Friday?",
+          "Bruno Salas"
+        ],
+        [
+          "Rent receipt",
+          "Goran Ilić"
+        ]
+      ],
+      "after": "The countdown pauses if you hover over the undo bar or focus it with the keyboard. If the server rejects the request, the hidden rows come back."
+    },
+    "states": {
+      "title": "What happens when you toggle a switch twice?",
+      "text": [
+        "You can toggle a switch several times before the first request finishes. In OptimisticSwitch, I use AbortController to cancel the previous request and keep track of the attempts so an old response can't overwrite the current state.",
+        "If the latest request fails, the component tries once more in the background. If that fails too, it restores the last value confirmed by the server and shows an error message."
+      ]
+    },
+    "install": {
+      "title": "How the components are installed",
+      "text": "I wrote a script that reads the TSX files and generates the shadcn registry. Each entry includes the component's source code along with the hooks, CSS tokens and animations it needs. When you install a component, the CLI copies those files into your project, where you can edit them like any other code."
+    },
+    "action": {
+      "title": "When to show a spinner",
+      "text": "ActionButton disables further clicks immediately, but I give the request 150 ms to finish before showing a spinner. If it's quick, the button goes straight to Saved. If the request fails, you can press it again to retry.",
+      "label": "Try the button",
+      "fast": "Fast",
+      "slow": "Slow",
+      "fails": "Fails",
+      "idle": "Save changes",
+      "pending": "Saving",
+      "success": "Saved",
+      "retry": "Try again",
+      "note": "Select Fast, Slow or Fails, then press Save changes."
+    },
+    "end": "Explore the components"
   }
 }

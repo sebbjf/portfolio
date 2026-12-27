@@ -1,0 +1,21 @@
+---
+import { useTranslations } from "../../utils/i18n";
+import Layout from "../../layouts/Layout.astro";
+import AuraLight from "../../components/AuraLight.astro";
+import Header from "../../sections/Header.astro";
+import TiltCase from "../../sections/TiltCase.astro";
+import Footer from "../../sections/Footer.astro";
+
+const t = useTranslations(Astro.currentLocale);
+---
+
+<Layout title={t("meta.tilt.title")} description={t("meta.tilt.description")}>
+  <AuraLight />
+  <div class="content">
+    <Header />
+    <main id="main">
+      <TiltCase />
+    </main>
+    <Footer />
+  </div>
+</Layout>

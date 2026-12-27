@@ -96,6 +96,10 @@
     "notFound": {
       "title": "Página no encontrada · Sebastian Jamito",
       "description": "No se ha podido encontrar esta página."
+    },
+    "tilt": {
+      "title": "Tilt UI · Sebastian Jamito",
+      "description": "Componentes de React para acciones que pueden tardar, fallar o deshacerse."
     }
   },
   "a11y": {
@@ -108,5 +112,85 @@
     "code": "404",
     "text": "No se ha podido encontrar esta página.",
     "back": "Volver al inicio"
+  },
+  "tilt": {
+    "back": "Proyectos",
+    "lead": "Componentes de React para gestionar interacciones asíncronas.",
+    "stack": "2026 · React, TypeScript y Tailwind CSS",
+    "try": "Explorar Tilt UI",
+    "code": "Ver el código",
+    "backEnd": "Volver a proyectos",
+    "alt": "Portada de Tilt UI con ejemplos interactivos de sus componentes.",
+    "film": {
+      "label": "Demostración de Undo List, Photo Folder y Metric Card de Tilt UI.",
+      "play": "Reproducir",
+      "pause": "Pausar"
+    },
+    "intro": [
+      "Un botón de guardar lleva algo más de trabajo de lo que parece. Hay que desactivarlo mientras dura la petición, decidir cuándo mostrar el spinner y dejar que el usuario vuelva a intentarlo si algo falla. Hice Tilt UI para no tener que repetir esa lógica en cada proyecto.",
+      "La librería tiene 53 componentes de React, entre ellos tablas y paneles. Les pasas las funciones que llaman a tu backend y ellos se encargan de gestionar los estados de la interacción."
+    ],
+    "undo": {
+      "title": "Deshacer sin hacer una segunda petición",
+      "text": "Cuando archivas una fila en UndoList, desaparece de la pantalla. El componente recuerda dónde estaba y espera cinco segundos desde la última fila archivada antes de llamar al servidor. Si pulsas Deshacer durante ese tiempo, la fila vuelve a su sitio sin haber enviado ninguna petición.",
+      "label": "Demo de bandeja de entrada",
+      "works": "Funciona",
+      "slow": "Lento",
+      "fails": "Falla",
+      "reset": "Reiniciar",
+      "archive": "Archivar",
+      "undo": "Deshacer",
+      "empty": "No queda nada aquí",
+      "pending": "{n} archivados",
+      "saving": "Archivando…",
+      "success": "Archivado completado.",
+      "error": "No se pudo archivar. Los elementos han vuelto.",
+      "undone": "Archivado deshecho.",
+      "note": "Prueba a archivar varias filas. Selecciona Falla y deja que termine el contador para ver cómo vuelven a su sitio.",
+      "items": [
+        [
+          "Factura 1042",
+          "Facturación"
+        ],
+        [
+          "Viaje a Lisboa",
+          "Reservas"
+        ],
+        [
+          "¿Comida el viernes?",
+          "Bruno Salas"
+        ],
+        [
+          "Recibo del alquiler",
+          "Goran Ilić"
+        ]
+      ],
+      "after": "El contador se pausa si pasas el cursor por encima de la barra de deshacer o llegas a ella con el teclado. Si el servidor rechaza la petición, las filas ocultas vuelven a aparecer."
+    },
+    "states": {
+      "title": "Qué pasa si pulsas un interruptor dos veces",
+      "text": [
+        "Puedes cambiar un interruptor varias veces antes de que termine la primera petición. En OptimisticSwitch uso AbortController para cancelar la petición anterior y llevo la cuenta de los intentos para que una respuesta antigua no cambie el estado actual.",
+        "Si la última petición falla, el componente lo intenta una vez más en segundo plano. Si tampoco funciona, recupera el último valor confirmado por el servidor y muestra un mensaje de error."
+      ]
+    },
+    "install": {
+      "title": "Cómo se instalan los componentes",
+      "text": "Escribí un script que lee los archivos TSX y genera el registro de shadcn. Cada entrada incluye el código del componente y los hooks, tokens de CSS y animaciones que necesita. Cuando instalas un componente, el CLI copia esos archivos a tu proyecto y puedes modificarlos como el resto de tu código."
+    },
+    "action": {
+      "title": "Cuándo mostrar el spinner",
+      "text": "ActionButton impide que vuelvas a pulsarlo desde el primer clic, pero le doy 150 ms a la petición para terminar antes de mostrar el spinner. Si es rápida, el botón pasa directamente a Guardado. Si falla, puedes volver a pulsarlo para reintentar.",
+      "label": "Prueba el botón",
+      "fast": "Rápido",
+      "slow": "Lento",
+      "fails": "Falla",
+      "idle": "Guardar cambios",
+      "pending": "Guardando",
+      "success": "Guardado",
+      "retry": "Reintentar",
+      "note": "Selecciona Rápido, Lento o Falla y pulsa Guardar cambios."
+    },
+    "end": "Ver los componentes"
   }
 }

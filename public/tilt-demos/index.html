@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tilt UI interactive demo</title>
+  <link rel="stylesheet" href="./tilt.css">
+  <style>
+    html,body { background:var(--color-background); margin:0; scrollbar-width:none; }
+    body { font-family:system-ui,sans-serif; }
+    .layout { padding:18px 20px; width:100%; max-width:440px; margin:auto; }
+    .controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+    .modes{display:flex;gap:3px;padding:3px;background:var(--color-panel);border:1px solid var(--color-border);border-radius:11px}
+    .mode,.reset{padding:7px 12px;color:var(--color-muted-foreground);font-size:14px;min-height:36px;border-radius:8px}
+    .mode[aria-pressed=true]{background:var(--color-card);color:var(--color-foreground);box-shadow:0 1px 3px #0003}
+    .mode:hover,.reset:hover{color:var(--color-foreground);background:var(--color-card)}
+    .action-layout .controls{justify-content:center;margin-bottom:0}
+    .action-stage{display:grid;place-items:center;min-height:125px}
+    .undo-stage{min-height:325px}
+    @media (max-width:380px){.layout{padding:12px}.mode,.reset{padding:6px 9px}}
+    @media (pointer:coarse){.mode,.reset{min-height:44px}}
+  </style>
+</head>
+<body><main id="root"></main><script type="module" src="./demo.js"></script></body>
+</html>
