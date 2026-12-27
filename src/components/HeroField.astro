@@ -1,45 +1,31 @@
 ---
-import type { ComponentProps } from "astro/types";
-import HeroPiece from "./HeroPiece.astro";
-
-// Decorative: tiles drift out of the depth behind the hero text, in this order (evenly spaced in depth).
-// `angle` is the direction each one leaves in, in degrees (0 right, 90 down); `phone` is the same on
-// phones, where only the bands above and below the text are free. The set was picked with a
-// simulation so tiles don't overlap and about ten show at once (eight on phones):
-// moving one, or adding another, means checking the rest. Soft pieces (color, window, dither, switch,
-// record, water) alternate with the ones made of dots and lines.
-type Tile = {
-  shape: "wide" | "square" | "tall";
-  piece?: ComponentProps<typeof HeroPiece>["name"];
-  image?: string;
-  angle: number;
-  phone: number;
-};
-const tiles: Tile[] = [
-  { shape: "wide", piece: "ribbon", angle: 220, phone: 110 },
-  { shape: "square", piece: "color", angle: 46, phone: 62 },
-  { shape: "wide", piece: "motion", angle: 288, phone: 148 },
-  { shape: "wide", piece: "sheets", angle: 317, phone: 244 },
-  { shape: "wide", piece: "keys", angle: 85, phone: 311 },
-  { shape: "wide", piece: "window", angle: 130, phone: 144 },
-  { shape: "wide", piece: "page", angle: 20, phone: 216 },
-  { shape: "square", piece: "dither", angle: 255, phone: 23 },
-  { shape: "wide", piece: "scroll", angle: 346, phone: 141 },
-  { shape: "wide", piece: "switch", angle: 318, phone: 111 },
-  { shape: "wide", piece: "curve", angle: 80, phone: 69 },
-  { shape: "square", image: "record", angle: 162, phone: 327 },
-  { shape: "wide", piece: "relief", angle: 194, phone: 39 },
-  { shape: "tall", piece: "water", angle: 242, phone: 317 },
+// Decorative: components from Tilt UI (tilt.sebastianjf.com), captured without background, drift out
+// of the depth behind the hero text, in this order (evenly spaced in depth). `width` is relative to
+// --tile-w. `angle` is the direction each one leaves in, in degrees (0 right, 90 down); `phone` is the
+// same on phones, where only the bands above and below the text are free. The angles were picked with
+// a simulation so tiles don't overlap: moving one, or adding another, means checking the rest.
+const tiles = [
+  { image: "photo-folder-dark", width: 0.72, angle: 220, phone: 110 },
+  { image: "goal-meter-light", width: 1, angle: 46, phone: 62 },
+  { image: "heat-grid-dark", width: 1, angle: 288, phone: 148 },
+  { image: "photo-orbit-dark", width: 0.4, angle: 317, phone: 244 },
+  { image: "metric-card-light", width: 1, angle: 85, phone: 311 },
+  { image: "nest-switch-light", width: 0.85, angle: 130, phone: 144 },
+  { image: "funnel-steps-dark", width: 1, angle: 20, phone: 216 },
+  { image: "folder-tabs-light", width: 0.9, angle: 255, phone: 23 },
+  { image: "range-picker-light", width: 0.75, angle: 346, phone: 141 },
+  { image: "bar-list-dark", width: 0.95, angle: 318, phone: 111 },
+  { image: "task-steps-light", width: 0.7, angle: 80, phone: 69 },
+  { image: "photo-tunnel-dark", width: 0.3, angle: 162, phone: 327 },
+  { image: "prompt-box-dark", width: 1, angle: 194, phone: 39 },
+  { image: "trend-chart-light", width: 1, angle: 242, phone: 317 },
 ];
 ---
 
 <div class="field" id="hero-field" aria-hidden="true">
   {
-    tiles.map(({ shape, piece, image, angle, phone }) => (
-      <div class={`field__tile field__tile--${shape}`} data-angle={angle} data-phone={phone}>
-        {piece && <HeroPiece name={piece} />}
-        {image && <img class="field__image" src={`/img/hero/${image}.webp`} alt="" decoding="async" />}
-      </div>
+    tiles.map(({ image, width, angle, phone }) => (
+      <img class="field__tile" style={`--w: ${width}`} src={`/img/hero/tilt/${image}.webp`} alt="" decoding="async" data-angle={angle} data-phone={phone} />
     ))
   }
 </div>
@@ -134,7 +120,7 @@ const tiles: Tile[] = [
   /* As wide as the page and as tall as .intro (AboutMe.astro), whose text sits at its center. The
      masks clear an ellipse for that text and fade the lower edge into the page. */
   .field {
-    --tile-w: 300px;
+    --tile-w: 340px;
 
     position: absolute;
     inset: 0 0 auto;
@@ -158,39 +144,15 @@ const tiles: Tile[] = [
     top: 50%;
     left: 50%;
     translate: -50% -50%;
-    width: var(--tile-w);
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    border-radius: 16px;
-    background-color: color-mix(in srgb, var(--text) 9%, var(--surface));
-    box-shadow: inset 0 0 0 1px var(--border-strong);
+    width: calc(var(--tile-w) * var(--w));
+    filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.55));
     will-change: transform, opacity;
-  }
-
-  .field__image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: inherit;
-    outline: 1px solid var(--border-strong);
-    outline-offset: -1px;
-    filter: brightness(0.7) saturate(0.85); /* the only large, plain, light surface: keep it level with the rest */
-  }
-
-  .field__tile--square {
-    aspect-ratio: 1;
-  }
-
-  .field__tile--tall {
-    width: calc(var(--tile-w) * 0.75);
-    aspect-ratio: 3 / 4;
   }
 
   /* Phones: the text fills the width, so the tiles live above and below it. */
   @media (max-width: 768px) {
     .field {
-      --tile-w: 180px;
+      --tile-w: 200px;
 
       mask:
         linear-gradient(#000 calc(50% - 210px), transparent calc(50% - 160px) calc(50% + 160px), #000 calc(50% + 210px)) intersect,
