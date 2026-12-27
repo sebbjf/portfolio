@@ -18,7 +18,7 @@ const t = useTranslations(Astro.currentLocale);
   <div class="hero__meta">
     <span>{t("hero.location")}</span>
     <span class="hero__sep" aria-hidden="true">·</span>
-    <span class="hero__clock" id="hero-clock" aria-hidden="true"></span>
+    <span class="hero__clock" data-clock aria-hidden="true"></span>
   </div>
   <div class="hero__links">
     <a class="hero__link" href="mailto:hi@sebastianjf.com">{t("hero.email")}</a>
@@ -28,15 +28,16 @@ const t = useTranslations(Astro.currentLocale);
 </header>
 
 <script>
-  // Barcelona time next to the name ("10:42 AM CET"), in the clock style of the page language.
+  // Barcelona time ("10:42 CET"), in the clock style of the page language.
   const timeZone = "Europe/Madrid";
-  const $clock = document.getElementById("hero-clock");
+  const clocks = document.querySelectorAll("[data-clock]");
   const clock = new Intl.DateTimeFormat(document.documentElement.lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone });
   // CET / CEST in every language (the page's own locale would print GMT+1).
   const zone = new Intl.DateTimeFormat("en-GB", { timeZone, timeZoneName: "short" });
   const update = () => {
     const abbr = zone.formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value ?? "";
-    $clock.textContent = `${clock.format(new Date())} ${abbr}`;
+    const time = `${clock.format(new Date())} ${abbr}`;
+    for (const $clock of clocks) $clock.textContent = time;
   };
   update();
   setInterval(update, 1000);

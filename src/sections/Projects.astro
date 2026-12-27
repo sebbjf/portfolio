@@ -33,6 +33,10 @@ const currentLanguage = Astro.currentLocale;
     gap: 36px 20px;
   }
 
+  .projects__list > :global(.project--wide) {
+    grid-column: 1 / -1;
+  }
+
   @media only screen and (max-width: 640px) {
     .projects__list {
       grid-template-columns: minmax(0, 1fr);
