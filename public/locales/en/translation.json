@@ -99,7 +99,7 @@
     },
     "tilt": {
       "title": "Tilt UI · Sebastian Jamito",
-      "description": "React components for actions that can wait, fail or be undone."
+      "description": "Ready-made React components you copy into your project."
     }
   },
   "a11y": {
@@ -115,7 +115,7 @@
   },
   "tilt": {
     "back": "Projects",
-    "lead": "React components for handling async interactions.",
+    "lead": "Ready-made React components you copy into your project: buttons, forms, lists, tables and charts.",
     "stack": "2026 · React, TypeScript and Tailwind CSS",
     "try": "Explore Tilt UI",
     "code": "See the code",
@@ -127,12 +127,12 @@
       "pause": "Pause"
     },
     "intro": [
-      "A save button needs a bit more work than it seems. You have to disable it while the request is running, decide when to show a spinner and let the user try again if something goes wrong. I built Tilt UI to avoid writing that logic over and over.",
-      "There are 53 React components in the library, including tables and panels. You pass them the functions that talk to your backend, and they take care of the interaction states."
+      "In almost every project you end up building a button that saves, a list you archive things from or a table. Drawing them is quick. The time goes into programming what happens when someone uses them.",
+      "Tilt UI comes with that part written. You install the component, pass it the function that calls your server, and it handles the loading, the errors and the undo."
     ],
     "undo": {
-      "title": "Undo without a second request",
-      "text": "When you archive a row in UndoList, it disappears from the screen. The component remembers where it was and waits five seconds after the last archive before calling the server. If you press Undo in that time, the row comes back without sending a request at all.",
+      "title": "A list with Undo built in",
+      "text": "In UndoList, the row you archive disappears right away, but your server hears nothing until five seconds later. Press Undo before then and it goes back to its place.",
       "label": "Inbox demo",
       "works": "Works",
       "slow": "Slow",
@@ -165,22 +165,15 @@
           "Goran Ilić"
         ]
       ],
-      "after": "The countdown pauses if you hover over the undo bar or focus it with the keyboard. If the server rejects the request, the hidden rows come back."
-    },
-    "states": {
-      "title": "What happens when you toggle a switch twice?",
-      "text": [
-        "You can toggle a switch several times before the first request finishes. In OptimisticSwitch, I use AbortController to cancel the previous request and keep track of the attempts so an old response can't overwrite the current state.",
-        "If the latest request fails, the component tries once more in the background. If that fails too, it restores the last value confirmed by the server and shows an error message."
-      ]
+      "after": "The countdown pauses if you hover over the undo bar or focus it with the keyboard."
     },
     "install": {
-      "title": "How the components are installed",
-      "text": "I wrote a script that reads the TSX files and generates the shadcn registry. Each entry includes the component's source code along with the hooks, CSS tokens and animations it needs. When you install a component, the CLI copies those files into your project, where you can edit them like any other code."
+      "title": "How to use it",
+      "text": "With React, Tailwind CSS and shadcn in your project, each component takes one command to install. The code is copied into your project, so you can change whatever you like."
     },
     "action": {
-      "title": "When to show a spinner",
-      "text": "ActionButton disables further clicks immediately, but I give the request 150 ms to finish before showing a spinner. If it's quick, the button goes straight to Saved. If the request fails, you can press it again to retry.",
+      "title": "A save button without programming the wait",
+      "text": "ActionButton locks while it saves so nothing is sent twice. If saving takes a while it shows a spinner, and if it fails you can try again.",
       "label": "Try the button",
       "fast": "Fast",
       "slow": "Slow",
@@ -191,6 +184,12 @@
       "retry": "Try again",
       "note": "Select Fast, Slow or Fails, then press Save changes."
     },
-    "end": "Explore the components"
+    "end": "Explore the components",
+    "folder": {
+      "title": "A photo folder that drops open",
+      "text": "PhotoFolder leans towards your pointer and, when you open it, drops its front to show the photos. It only asks for them once somebody opens the folder.",
+      "label": "Photo folder demo",
+      "note": "Press the folder to open it."
+    }
   }
 }

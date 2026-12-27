@@ -29,7 +29,7 @@ const projects = [
   },
   {
     name: "Tilt UI",
-    description: "React components for actions that can wait, fail or be undone.",
+    description: "Ready-made React components you copy into your project.",
     built_with: ["React", "TypeScript", "Tailwind"],
     url: "https://github.com/sebbjf/tilt-ui",
     page: "/tilt-ui",
@@ -37,7 +37,7 @@ const projects = [
     video: "/videos/tilt-ui-hover.mp4",
     translation: {
       es: {
-        description: "Componentes de React para acciones que pueden tardar, fallar o deshacerse.",
+        description: "Componentes de React ya programados para copiar en tu proyecto.",
       },
     },
   },

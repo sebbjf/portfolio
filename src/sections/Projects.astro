@@ -29,13 +29,8 @@ const currentLanguage = Astro.currentLocale;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 36px 20px;
-  }
-
-  /* The first project leads at full width; the rest share the row below it. */
-  .projects__list > :global(:first-child) {
-    grid-column: 1 / -1;
   }
 
   @media only screen and (max-width: 640px) {
