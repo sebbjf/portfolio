@@ -5,7 +5,7 @@ import HeroPiece from "./HeroPiece.astro";
 // Decorative: tiles drift out of the depth behind the hero text, in this order (evenly spaced in depth).
 // `angle` is the direction each one leaves in, in degrees (0 right, 90 down); `phone` is the same on
 // phones, where only the bands above and below the text are free. The set was picked with a
-// simulation so tiles don't overlap and about fifteen show at once (thirteen on phones):
+// simulation so tiles don't overlap and about ten show at once (eight on phones):
 // moving one, or adding another, means checking the rest. Soft pieces (color, window, dither, switch,
 // record, water) alternate with the ones made of dots and lines.
 type Tile = {
@@ -17,25 +17,17 @@ type Tile = {
 };
 const tiles: Tile[] = [
   { shape: "wide", piece: "ribbon", angle: 220, phone: 110 },
-  { shape: "wide", piece: "layers", angle: 18, phone: 284 },
   { shape: "square", piece: "color", angle: 46, phone: 62 },
   { shape: "wide", piece: "motion", angle: 288, phone: 148 },
-  { shape: "wide", piece: "carousel", angle: 337, phone: 163 },
   { shape: "wide", piece: "sheets", angle: 317, phone: 244 },
   { shape: "wide", piece: "keys", angle: 85, phone: 311 },
-  { shape: "wide", piece: "text", angle: 110, phone: 105 },
   { shape: "wide", piece: "window", angle: 130, phone: 144 },
-  { shape: "wide", piece: "swatches", angle: 194, phone: 45 },
-  { shape: "wide", piece: "columns", angle: 219, phone: 204 },
   { shape: "wide", piece: "page", angle: 20, phone: 216 },
   { shape: "square", piece: "dither", angle: 255, phone: 23 },
   { shape: "wide", piece: "scroll", angle: 346, phone: 141 },
-  { shape: "wide", piece: "elevation", angle: 39, phone: 280 },
   { shape: "wide", piece: "switch", angle: 318, phone: 111 },
   { shape: "wide", piece: "curve", angle: 80, phone: 69 },
-  { shape: "wide", piece: "corners", angle: 135, phone: 218 },
   { shape: "square", image: "record", angle: 162, phone: 327 },
-  { shape: "wide", piece: "sizes", angle: 114, phone: 241 },
   { shape: "wide", piece: "relief", angle: 194, phone: 39 },
   { shape: "tall", piece: "water", angle: 242, phone: 317 },
 ];
