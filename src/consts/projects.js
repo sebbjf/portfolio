@@ -52,14 +52,14 @@ const projects = [
     },
   },
   {
-    name: "Waves Festival",
-    description: "Concept website for a music festival.",
-    built_with: ["Astro"],
-    url: "https://sebbjf.github.io/waves-festival/",
-    image: "waves-festival.jpg",
+    name: "Tilt UI",
+    description: "React components for actions that can wait, fail or be undone.",
+    built_with: ["React", "TypeScript", "Tailwind"],
+    url: "https://github.com/sebbjf/tilt-ui",
+    image: "tilt-ui.jpg",
     translation: {
       es: {
-        description: "Web conceptual para un festival de música.",
+        description: "Componentes de React para acciones que pueden tardar, fallar o deshacerse.",
       },
     },
   },
