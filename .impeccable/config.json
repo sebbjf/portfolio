@@ -23,6 +23,111 @@
         "value": "geist",
         "createdAt": "2026-11-14T12:35:17.436Z",
         "reason": "Geist is the project's chosen typeface, documented in CLAUDE.md and the 8a713ec commit; not decided this session"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "preview/lab-boceto.html"
+        ],
+        "createdAt": "2026-11-30T13:36:21.612Z",
+        "reason": "Agent: CLAUDE.md documents a flat type scale, hierarchy by weight and color"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "preview/lab-boceto.html"
+        ],
+        "createdAt": "2026-11-30T13:36:21.832Z",
+        "reason": "Agent: segmented control with 3px track inset; labels are centered with 64x38px boxes, confirmed in screenshot"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "preview/lab-boceto.html"
+        ],
+        "createdAt": "2026-11-30T13:36:26.806Z",
+        "reason": "Agent: detector measures against #ffffff, but body background is #121211, confirmed in screenshot"
+      },
+      {
+        "rule": "clipped-overflow-container",
+        "value": "*",
+        "files": [
+          "preview/lab-boceto.html"
+        ],
+        "createdAt": "2026-11-30T13:38:37.203Z",
+        "reason": "Agent: clipping is intentional for canvas, card glare and morphing island; no popovers inside"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "preview/site/hero-nuevo.html"
+        ],
+        "createdAt": "2026-12-27T13:31:24.558Z",
+        "reason": "agent: false positive, lowest text pair #8c887f on #121211 is about 5.3:1 (throwaway sketch)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "preview/site/dos-piezas.html"
+        ],
+        "createdAt": "2026-12-27T14:25:10.057Z",
+        "reason": "agent: false positive, #a8a49b on #151514 is about 7:1 (throwaway sketch)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "preview/site/galerias.html"
+        ],
+        "createdAt": "2026-12-27T14:30:36.803Z",
+        "reason": "agent: false positive, #a8a49b on #151514 is about 7:1 (throwaway sketch)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "preview/site/galerias-simples.html"
+        ],
+        "createdAt": "2026-12-27T14:31:19.177Z",
+        "reason": "agent: false positive, detector assumes #ffffff; page background is #151514 (throwaway sketch)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "geist",
+        "createdAt": "2026-12-27T15:06:08.990Z",
+        "reason": "Geist is the site's font, documented in CLAUDE.md"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "preview/site/contacto.html"
+        ],
+        "createdAt": "2026-12-27T15:06:37.688Z",
+        "reason": "False positive: detector assumes #ffffff, mockup background is #121211"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "preview/site/contacto-b.html"
+        ],
+        "createdAt": "2026-12-27T15:15:21.562Z",
+        "reason": "False positive: detector assumes #ffffff, mockup background is #121211"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "preview/site/contacto-b.html"
+        ],
+        "createdAt": "2026-12-27T15:15:42.459Z",
+        "reason": "Intentional faint watermark; checked visible in browser screenshot"
       }
     ]
   }
