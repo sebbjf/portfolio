@@ -115,6 +115,7 @@
   },
   "tilt": {
     "back": "Proyectos",
+    "claim": "La IA puede generar la acción. Tilt hace que sea seguro ejecutarla.",
     "lead": "Componentes de React ya programados para copiar en tu proyecto: botones, formularios, listas, tablas y gráficos.",
     "stack": "2026 · React, TypeScript y Tailwind CSS",
     "try": "Explorar Tilt UI",

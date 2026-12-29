@@ -115,6 +115,7 @@
   },
   "tilt": {
     "back": "Projects",
+    "claim": "AI can generate the action. Tilt makes it safe to take.",
     "lead": "Ready-made React components you copy into your project: buttons, forms, lists, tables and charts.",
     "stack": "2026 · React, TypeScript and Tailwind CSS",
     "try": "Explore Tilt UI",
