@@ -8,16 +8,17 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 |---|---|
 | Orden de las secciones de la página | `src/pages/index.astro` y `src/pages/es/index.astro` (siempre los dos) |
 | Hero (nombre, enlaces, hora, rol, lugar, disponibilidad) y el texto de presentación | `src/sections/AboutMe.astro` |
-| Piezas que flotan detrás del hero (contenido, camino de cada una, velocidad) | `src/components/HeroField.astro`; grabaciones de Tilt en `public/img/hero/tilt/`, dibujos en `HeroPiece.astro` |
 | Barra de navegación superior | `src/sections/Header.astro` |
-| Selector de idioma (EN / ES) | `src/components/LanguageSelector.astro` |
-| Tecnologías (lista) | `src/consts/skills.js`; iconos en `public/img/technologies/` |
-| Tecnologías (aspecto) | `src/sections/Skills.astro`, `src/components/Skill.astro` |
+| Selector de idioma (EN / ES) | `src/sections/Header.astro` |
+| Tecnologías (lista) | `src/consts/skills.js`; las de cada proyecto, en `built_with` de `src/consts/projects.js` |
+| Tecnologías (aspecto) | `src/sections/Skills.astro` |
 | Experiencia | datos: `src/consts/experience.js`; vista: `src/sections/Experience.astro` |
 | Estudios | datos: `src/consts/education.js`; vista: `src/sections/Education.astro` |
 | Premios | datos: `src/consts/awards.js`; vista: `src/sections/Awards.astro` |
 | Proyectos (lista) | `src/consts/projects.js`; capturas en `src/assets/projects/`, vídeos de hover en `public/videos/` |
 | Proyectos (tarjeta, hover, aparición) | `src/components/Project.astro`, `src/sections/Projects.astro` |
+| Cambio de tema (botón y círculo que se abre) | `src/sections/Header.astro` y `.theming` en `src/styles/styles.css` |
+| Página de Tilt UI | `src/sections/TiltCase.astro`; textos: `tilt.*` en `translation.json`; galerías grabadas en `public/img/tilt/` |
 | Página de Lino | vista y pieza de la paleta: `src/sections/LinoCase.astro`; textos: `lino.*` en `translation.json`; fotos en `public/img/lino/`, vídeo en `public/videos/lino-demo.mp4` |
 | Transición entre la tarjeta y la página de Lino | `@view-transition` en `src/styles/styles.css` y script en `src/layouts/Layout.astro` |
 | Cambio de texto animado en botones de copiar | `src/utils/swapLabel.ts` |
@@ -42,8 +43,8 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 - Tamaño base: `font-size: 93.75%` en `html` (15px).
 - Separación entre secciones: regla `section` en `styles.css` (72px, 56px en móvil). Título a contenido: `h2`, 16px.
 - Contact: márgenes en `Contact.astro` (96px arriba, 88px abajo).
-- Hero a presentación: `.about` en `AboutMe.astro` (24px). Alto de la primera pantalla: `--intro-h`, en el mismo archivo.
-- Velocidad de las piezas del hero: `CYCLE` en `HeroField.astro` (segundos; más alto, más lento).
+- Colores de los temas claro y oscuro: tokens en `src/styles/styles.css`; botón en `Header.astro`.
+- Primera pantalla (nombre, frase, estado, enlaces): `.intro` y `.hero` en `AboutMe.astro`.
 - Velocidad de aparición de tarjetas de proyecto: `:global(.js) .project[data-reveal]` en `Project.astro`.
 - Aparición del resto de secciones: `.js [data-reveal]` en `styles.css`.
 
