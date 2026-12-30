@@ -1,103 +1,107 @@
 ---
-import HeroField from "../components/HeroField.astro";
-import Trans from "../components/Trans.astro";
 import { useTranslations, localizePath } from "../utils/i18n";
 
 const t = useTranslations(Astro.currentLocale);
 ---
 
 <div class="intro">
-<HeroField />
-<header class="hero" id="aboutme">
-  <h1 class="hero__name">Sebastian Jamito</h1>
-  <p class="hero__role">{t("hero.role")}</p>
-  <a class="hero__status" href="#contact" data-flash-contact>
-    <span class="hero__status-dot" aria-hidden="true"></span>
-    {t("hero.availableForWork")}
-  </a>
-  <div class="hero__meta">
-    <span>{t("hero.location")}</span>
-    <span class="hero__sep" aria-hidden="true">·</span>
-    <span class="hero__clock" data-clock aria-hidden="true"></span>
-  </div>
-  <div class="hero__links">
-    <a class="hero__link" href="mailto:hi@sebastianjf.com">{t("hero.email")}</a>
-    <a class="hero__link" href="https://github.com/sebbjf/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">github</a>
-    <a class="hero__link" href={localizePath("/resume", Astro.currentLocale)} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">{t("contact.resume")}</a>
-  </div>
-</header>
+  <header class="hero" id="aboutme">
+    <h1 class="hero__title"><span class="name" id="name">Sebastian Jamito</span><span class="hero__tagline" id="tagline">{t("hero.tagline")}</span></h1>
+    <div class="hero__links">
+      <a class="hero__link" href="mailto:hi@sebastianjf.com">{t("hero.email")}</a>
+      <a class="hero__link" href="https://github.com/sebbjf/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">github</a>
+      <a class="hero__link" href={localizePath("/resume", Astro.currentLocale)} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">{t("contact.resume")}</a>
+    </div>
+  </header>
 
 <script>
-  // Barcelona time ("10:42 CET"), in the clock style of the page language.
-  const timeZone = "Europe/Madrid";
-  const clocks = document.querySelectorAll("[data-clock]");
-  const clock = new Intl.DateTimeFormat(document.documentElement.lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone });
-  // CET / CEST in every language (the page's own locale would print GMT+1).
-  const zone = new Intl.DateTimeFormat("en-GB", { timeZone, timeZoneName: "short" });
-  const update = () => {
-    const abbr = zone.formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value ?? "";
-    const time = `${clock.format(new Date())} ${abbr}`;
-    for (const $clock of clocks) $clock.textContent = time;
-  };
-  update();
-  setInterval(update, 1000);
+  // The title is set in variable fonts. Pressing a letter sends a wave of weight out from it through
+  // the name and the line; a soft one crosses them on load. Letters of the name also gain weight
+  // near the cursor. At rest it is plain text.
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const split = ($text: HTMLElement) => {
+      // Screen readers get the text whole.
+      const whole = document.createElement("span");
+      whole.className = "visually-hidden";
+      whole.textContent = $text.textContent;
+      const letters = [...$text.textContent!].map((char) => {
+        const letter = document.createElement("span");
+        letter.className = "hero__letter";
+        letter.ariaHidden = "true";
+        letter.textContent = char;
+        return letter;
+      });
+      $text.replaceChildren(whole, ...letters);
+      return letters;
+    };
+
+    const $name = document.getElementById("name")!;
+    const $tagline = document.getElementById("tagline")!;
+    const nameLetters = split($name);
+    const letters = [...nameLetters, ...split($tagline)];
+
+    const wave = (x: number, y: number, keyframes: PropertyIndexedKeyframes) => {
+      // Measured before animating: a letter that changes weight moves the ones beside it.
+      const delays = letters.map((letter) => {
+        const { left, top, width, height } = letter.getBoundingClientRect();
+        return Math.hypot(x - (left + width / 2), y - (top + height / 2)) * 0.9;
+      });
+      letters.forEach((letter, i) => letter.animate(keyframes, { duration: 500, delay: delays[i], easing: "ease-out" }));
+    };
+
+    for (const $text of [$name, $tagline]) {
+      $text.addEventListener("click", (event) => wave(event.clientX, event.clientY, { fontWeight: [200, 800], offset: [0.35, 0.7] }));
+    }
+
+    // Once on load, after the lines have risen into place: a hint that the title answers.
+    document.fonts.ready.then(() =>
+      setTimeout(() => {
+        const { left, top } = $tagline.getBoundingClientRect();
+        wave(left, top, { fontWeight: [650], offset: [0.5] });
+      }, 900),
+    );
+
+    const RANGE = 60; // px from the cursor at which a letter stops reacting
+    $name.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse") return;
+      const near = nameLetters.map((letter) => {
+        const { left, width } = letter.getBoundingClientRect();
+        return Math.max(0, 1 - Math.abs(event.clientX - (left + width / 2)) / RANGE);
+      });
+      nameLetters.forEach((letter, i) => (letter.style.fontWeight = String(Math.round(400 + 400 * near[i]))));
+    });
+    $name.addEventListener("pointerleave", () => nameLetters.forEach((letter) => (letter.style.fontWeight = "")));
+  }
 </script>
 
-<section class="about">
-  <div class="profile">
-    <p>
-      <Trans i18nKey="hero.about">
-        Web Application Development student at Institut TIC de Barcelona. I design interfaces and build them with
-        <span class="highlight">Astro and React</span>.
-      </Trans>
-    </p>
-    <p>
-      {t("hero.projectsText")} <a class="profile__link" href="#projects">{t("hero.projectsButton")}</a>
-      {t("hero.contactText")}
-      <a class="profile__link profile__cta" href="#contact" data-flash-contact
-        >{t("hero.contactButton")}<svg class="profile__arrow" viewBox="5 0 14 24" aria-hidden="true"
-          ><path d="M12 5v14M6 13l6 6 6-6"></path></svg
-        ></a
-      >
-    </p>
-  </div>
-</section>
 </div>
 
-<style>
-  /* The opening screen: the text at its center, with HeroField drifting around it. */
-  .intro {
-    --intro-h: clamp(600px, 100svh, 900px);
+<a class="hero__link aside-email" href="mailto:hi@sebastianjf.com">hi@sebastianjf.com</a>
 
+<style>
+  /* The opening screen: small name, large line and links. */
+  .intro {
     display: flex;
     flex-direction: column;
     justify-content: center;
     box-sizing: border-box;
-    min-height: var(--intro-h);
+    /* Short of the viewport, so the first project shows below. */
+    min-height: clamp(460px, 68svh, 640px);
+    padding: 88px 0 0;
+  }
+
+  .hero {
+    text-align: center;
   }
 
   /* On load the lines rise into place one after another. They are never hidden, so the text paints at once. */
-  .hero > *,
-  .profile > p {
+  .hero > * {
     animation: rise 0.9s var(--ease-spring) backwards;
     animation-delay: calc(var(--i, 0) * 60ms);
   }
 
-  .hero__role,
-  .hero__meta {
-    --i: 1;
-  }
-
   .hero__links {
-    --i: 2;
-  }
-
-  .profile > p {
-    --i: 3;
-
-    &:last-child {
-      --i: 4;
-    }
+    --i: 1;
   }
 
   @keyframes rise {
@@ -107,58 +111,49 @@ const t = useTranslations(Astro.currentLocale);
     }
   }
 
-  .hero {
-    padding: 0 0 8px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    gap: 4px 16px;
-    line-height: 1.45;
+  .hero__title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.2;
   }
 
-  /* Identity on the left, state (availability, place and time) on the right, links below. */
-  .hero__name {
-    grid-area: 1 / 1;
+  /* The line leads: set large, in two balanced lines, with the name small above it. */
+  .hero__tagline {
+    display: block;
+    max-width: 13em;
+    margin: 14px auto 0;
+    /* Smaller on the narrowest phones, so no word changes line while the wave thickens it. */
+    font-size: max(min(8.8vw, 2.2rem), min(7vw, 3.2rem));
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
 
-  .hero__role {
-    grid-area: 2 / 1;
+  /* As wide as the text, so only the name itself reacts. */
+  .name {
+    display: block;
+    width: fit-content;
+    margin-inline: auto;
+    white-space: nowrap;
+    font-size: 1.1rem;
+    font-weight: 400;
   }
 
-  .hero__status {
-    grid-area: 1 / 2;
+  /* The letters are made by the script. */
+  .name :global(.hero__letter) {
+    transition: font-weight 0.3s var(--ease-out);
   }
 
-  .hero__meta {
-    grid-area: 2 / 2;
-    justify-content: flex-end;
-  }
-
-  .hero__links {
-    grid-area: 3 / 1 / 4 / -1;
-  }
-
-  .hero__meta,
   .hero__links {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 2px 10px;
-  }
-
-  .hero__meta {
-    font-size: 0.93rem;
-    color: var(--text-muted);
-  }
-
-  .hero__links {
-    margin-top: 14px;
     gap: 2px 18px;
+    margin-top: 24px;
     font-size: 0.93rem;
-  }
-
-  .hero__sep {
-    color: var(--text-subtle);
   }
 
   .hero__link {
@@ -166,7 +161,7 @@ const t = useTranslations(Astro.currentLocale);
     color: var(--text);
     text-transform: lowercase;
     text-decoration: underline;
-    text-decoration-color: var(--border-strong);
+    text-decoration-color: var(--underline);
     text-underline-offset: 3px;
     transition: text-decoration-color 0.2s var(--ease-out);
 
@@ -179,88 +174,25 @@ const t = useTranslations(Astro.currentLocale);
     }
   }
 
-  .hero__clock {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
+  /* The address stays at the side while the page scrolls, where the margin has room for it. */
+  .aside-email {
+    display: none;
 
-  /* Sits close under the hero: the intro belongs to the name above it. */
-  .about {
-    margin: 24px 0 0;
-  }
-
-  .hero__name {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 500;
-  }
-
-  .hero__role {
-    margin: 0;
-    font-size: 1.1rem;
-    color: var(--text-muted);
-  }
-
-  .hero__status {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    justify-self: end;
-    color: var(--text);
-    transition: color 0.2s var(--ease-out);
-
-    &:hover {
-      color: var(--text-strong);
-    }
-
-    &:active {
-      color: var(--text);
-    }
-  }
-
-  .hero__status-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: var(--status);
-    transition: box-shadow 0.2s var(--ease-out);
-  }
-
-  /* Mouse only, so the halo doesn't stick after a tap. */
-  @media (hover: hover) {
-    .hero__status:hover .hero__status-dot {
-      box-shadow: 0 0 0 4px rgb(from var(--status) r g b / 0.22);
-    }
-  }
-
-  /* Only very narrow phones stack everything; wider ones keep identity on the left and state on the right. */
-  @media only screen and (max-width: 349px) {
-    .hero {
-      grid-template-columns: 1fr;
-    }
-
-    .hero__name,
-    .hero__role,
-    .hero__status,
-    .hero__meta,
-    .hero__links {
-      grid-area: auto;
-    }
-
-    .hero__status {
-      justify-self: start;
-      margin-top: 10px;
-    }
-
-    .hero__meta {
-      justify-content: flex-start;
+    @media (min-width: 1100px) {
+      display: block;
+      position: fixed;
+      left: 32px;
+      bottom: 32px;
+      z-index: var(--z-header);
+      font-size: 0.87rem;
+      font-weight: 400;
+      color: var(--text-muted);
     }
   }
 
   /* Touch: the tap target grows past the text without growing the row, so the stack keeps its rhythm. */
   @media (pointer: coarse) {
-    .hero__link,
-    .hero__status {
+    .hero__link {
       position: relative;
 
       &::after {
@@ -269,59 +201,5 @@ const t = useTranslations(Astro.currentLocale);
         inset: calc((var(--tap) - 1lh) / -2) -6px;
       }
     }
-  }
-
-  .profile > p {
-    margin: 0 0 0.7em;
-    color: var(--text-muted);
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  .profile__link {
-    font-weight: 500;
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--border-strong);
-    text-underline-offset: 3px;
-    transition: text-decoration-color 0.2s var(--ease-out);
-
-    &:hover {
-      text-decoration-color: currentColor;
-    }
-
-    &:active {
-      color: var(--text-muted);
-    }
-  }
-
-  /* "Get in touch": the arrow points where the link goes, and nudges that way on hover. */
-  .profile__cta {
-    white-space: nowrap;
-  }
-
-  .profile__arrow {
-    display: inline-block;
-    width: 0.5em;
-    height: 0.85em;
-    margin-left: 4px;
-    vertical-align: -0.1em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    color: var(--text-subtle);
-    transition:
-      transform 0.45s var(--ease-spring),
-      color 0.25s var(--ease-out);
-  }
-
-  .profile__cta:hover .profile__arrow,
-  .profile__cta:focus-visible .profile__arrow {
-    color: currentColor;
-    transform: translateY(3px);
   }
 </style>

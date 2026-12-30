@@ -1,28 +1,78 @@
 ---
 import { useTranslations, localizePath } from "../utils/i18n";
-import LanguageSelector from "../components/LanguageSelector.astro";
 
 const t = useTranslations(Astro.currentLocale);
+
+// Two languages: one link to the other one, no menu.
+const other = Astro.currentLocale === "es" ? "en" : "es";
 ---
 
 <header class="header__container" id="header">
-  <a href={localizePath("/", Astro.currentLocale)} class="header__title" aria-label="Sebastian Jamito">
-    <img class="header__logo" src="/img/logo/seb-white.png" alt="" width="24" height="24" />
+  <a href={localizePath("/#", Astro.currentLocale)} class="header__title" aria-label="Sebastian Jamito">
+    <img class="header__logo" src="/img/logo/seb-white.png" alt="" width="32" height="22" />
   </a>
   <span class="header__divider" aria-hidden="true"></span>
   <nav aria-label={t("a11y.mainNav")}>
     <ul class="header__list" id="header-navbar">
       <li class="header__indicator" aria-hidden="true"></li>
-      <li><a class="header__anchor" href={localizePath("/#", Astro.currentLocale)}>{t("hero.title")}</a></li>
       <li><a class="header__anchor" href={localizePath("/#projects", Astro.currentLocale)}>{t("projects.title")}</a></li>
-      <li><a class="header__anchor" href={localizePath("/#experience", Astro.currentLocale)}>{t("experience.title")}</a></li>
+      <li><a class="header__anchor" href={localizePath("/#awards", Astro.currentLocale)}>{t("nav.background")}</a></li>
       <li><a class="header__anchor" href={localizePath("/#contact", Astro.currentLocale)}>{t("contact.title")}</a></li>
     </ul>
   </nav>
-  <div class="header__lang"><LanguageSelector /></div>
+  <span class="header__divider" aria-hidden="true"></span>
+  <button class="header__theme" id="theme-button" type="button" aria-label={t("a11y.toggleTheme")}>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path>
+    </svg>
+  </button>
+  <a
+    class="header__lang"
+    href={localizePath(Astro.url.pathname, other)}
+    hreflang={other}
+    aria-label={`${t("a11y.changeLanguage")} (${other.toUpperCase()})`}
+  >
+    {other.toUpperCase()}
+  </a>
 </header>
 
 <script>
+  // Light or dark: the system decides until this button pins the other one.
+  const system = window.matchMedia("(prefers-color-scheme: light)");
+  const $scheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  let latest: ViewTransition;
+  const $theme = document.getElementById("theme-button");
+  const switchTheme = () => {
+    const current = $scheme.content === "light dark" ? (system.matches ? "light" : "dark") : $scheme.content;
+    const next = current === "light" ? "dark" : "light";
+    const pinned = next !== (system.matches ? "light" : "dark");
+    $scheme.content = pinned ? next : "light dark";
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      const scheme = pinned ? next : meta.media.includes("light") ? "light" : "dark";
+      meta.content = scheme === "light" ? "#f7f6f2" : "#121211";
+    });
+    try {
+      if (pinned) localStorage.setItem("color-scheme", next);
+      else localStorage.removeItem("color-scheme");
+    } catch {}
+  };
+
+  // The new theme opens as a circle from the button (styles.css); a plain switch without support.
+  $theme.addEventListener("click", () => {
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return switchTheme();
+    const root = document.documentElement;
+    const { left, top, width, height } = $theme.getBoundingClientRect();
+    root.style.setProperty("--theme-x", `${left + width / 2}px`);
+    root.style.setProperty("--theme-y", `${top + height / 2}px`);
+    root.classList.add("theming");
+    const transition = document.startViewTransition(switchTheme);
+    // A second click skips the first transition: only the last one clears the class.
+    latest = transition;
+    transition.ready.catch(() => {});
+    transition.finished.finally(() => latest === transition && root.classList.remove("theming"));
+  });
+
   const $navbar = document.getElementById("header-navbar");
   const headerAnchors = document.querySelectorAll<HTMLAnchorElement>(".header__anchor");
 
@@ -50,12 +100,12 @@ const t = useTranslations(Astro.currentLocale);
   window.addEventListener("resize", moveIndicator);
 
   // Mark the link of the section being read: the last one whose heading has passed 40% of the
-  // viewport, or the last link once the page bottom is reached (Contact may never get that high).
+  // viewport (none on the first screen), or the last link once the page bottom is reached (Contact may never get that high).
   const sections = [...headerAnchors]
-    .map((anchor) => ({ anchor, target: document.getElementById(new URL(anchor.href).hash.slice(1) || "aboutme") }))
+    .map((anchor) => ({ anchor, target: document.getElementById(new URL(anchor.href).hash.slice(1)) }))
     .filter(({ target }) => target);
 
-  const setCurrent = (current: HTMLAnchorElement) => {
+  const setCurrent = (current?: HTMLAnchorElement) => {
     headerAnchors.forEach((anchor) => {
       if (anchor === current) anchor.setAttribute("aria-current", "location");
       else anchor.removeAttribute("aria-current");
@@ -66,12 +116,12 @@ const t = useTranslations(Astro.currentLocale);
   const markCurrent = () => {
     if (!sections.length) return;
     const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-    let current = sections[0];
+    let current: (typeof sections)[number] | undefined;
     for (const section of sections) {
       if (section.target.getBoundingClientRect().top <= window.innerHeight * 0.4) current = section;
     }
     if (atBottom) current = sections[sections.length - 1];
-    setCurrent(current.anchor);
+    setCurrent(current?.anchor);
   };
 
   // Clicking a link: the highlight goes straight to it in one move, instead of hopping through the
@@ -95,6 +145,12 @@ const t = useTranslations(Astro.currentLocale);
       settle(600);
     }),
   );
+  // The logo goes home, where no link is marked.
+  document.querySelector(".header__title")!.addEventListener("click", () => {
+    navigating = true;
+    setCurrent();
+    settle(600);
+  });
 
   markCurrent();
   window.addEventListener(
@@ -123,10 +179,12 @@ const t = useTranslations(Astro.currentLocale);
     gap: 2px;
     padding: 6px;
     border: 1px solid var(--chrome-border);
-    border-radius: 999px;
+    /* Concentric with the controls: their radius plus the padding. */
+    border-radius: calc(var(--radius-md) + 6px);
     background-color: var(--chrome-bg);
     box-shadow: var(--shadow-float);
     white-space: nowrap;
+    width: max-content;
     translate: -50% 0;
 
     /* Quick fix for Chrome bug #40835530: backdrop-filter doesn't work on nested elements. */
@@ -140,10 +198,21 @@ const t = useTranslations(Astro.currentLocale);
     }
   }
 
+  /* Every control in the pill is the same height. */
+  .header__title,
+  .header__anchor,
+  .header__theme,
+  .header__lang {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    box-sizing: border-box;
+  }
+
   .header__title {
-    display: block;
-    padding: 4px 10px;
-    border-radius: 999px;
+    padding-inline: 10px;
+    border-radius: var(--radius-md);
     transition:
       background-color 0.2s var(--ease-out),
       scale 0.14s var(--ease-out);
@@ -159,8 +228,9 @@ const t = useTranslations(Astro.currentLocale);
   }
 
   .header__logo {
-    width: 24px;
+    width: 32px;
     display: block;
+    filter: invert(calc(1 - var(--dark)));
   }
 
   .header__divider {
@@ -184,7 +254,7 @@ const t = useTranslations(Astro.currentLocale);
     inset-block: 0;
     left: 0;
     width: var(--iw, 0);
-    border-radius: 999px;
+    border-radius: var(--radius-md);
     background-color: var(--tint-active);
     translate: var(--ix, 0) 0;
     opacity: 0;
@@ -202,19 +272,34 @@ const t = useTranslations(Astro.currentLocale);
       opacity 0.2s var(--ease-out);
   }
 
+  .header__theme,
   .header__lang {
-    display: flex;
-    align-items: center;
-    padding-left: 5px;
-    margin-left: 4px;
-    border-left: 1px solid var(--border);
+    min-width: 32px;
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ease-out),
+      background-color 0.2s var(--ease-out),
+      scale 0.14s var(--ease-out);
+
+    &:hover {
+      color: var(--text-strong);
+      background-color: var(--tint-hover);
+    }
+
+    &:active {
+      background-color: var(--tint-active);
+      scale: 0.97;
+    }
   }
 
   .header__anchor {
     position: relative;
-    display: block;
-    padding: 5px 14px;
-    border-radius: 999px;
+    padding-inline: 14px;
+    border-radius: var(--radius-md);
     font-size: 0.95rem;
     color: var(--text-muted);
     transition:
@@ -234,24 +319,32 @@ const t = useTranslations(Astro.currentLocale);
   /* Touch: every control in the pill gets a full-height hit area. */
   @media (pointer: coarse) {
     .header__title,
-    .header__anchor {
-      display: flex;
-      align-items: center;
-      min-height: var(--tap);
-      box-sizing: border-box;
+    .header__anchor,
+    .header__theme,
+    .header__lang {
+      height: var(--tap);
     }
   }
 
-  /* Phones keep every link in the pill: the logo goes (About me already leads home) and the links tighten. */
+  /* Phones keep every link in the pill: it tightens. */
   @media only screen and (max-width: 768px) {
     .header__container {
       top: max(12px, env(safe-area-inset-top));
+      gap: 0;
       padding: 4px;
+      border-radius: calc(var(--radius-md) + 4px);
     }
 
-    .header__title,
+    .header__title {
+      padding-inline: 8px;
+    }
+
+    .header__logo {
+      width: 26px;
+    }
+
     .header__divider {
-      display: none;
+      margin-inline: 2px;
     }
 
     .header__list {
@@ -259,21 +352,29 @@ const t = useTranslations(Astro.currentLocale);
     }
 
     .header__anchor {
-      padding: 5px 8px;
+      padding-inline: 8px;
       font-size: 0.8rem;
     }
 
+    .header__theme,
     .header__lang {
-      padding-left: 2px;
-      margin-left: 2px;
+      min-width: 28px;
     }
   }
 
   /* The smallest phones (320px). */
   @media only screen and (max-width: 360px) {
     .header__anchor {
-      padding-inline: 5px;
+      padding-inline: 4px;
       font-size: 0.75rem;
+    }
+
+    .header__title {
+      padding-inline: 4px;
+    }
+
+    .header__divider {
+      display: none;
     }
   }
 </style>

@@ -17,15 +17,18 @@ const localize = (e, key) => e.translation?.[currentLanguage]?.[key] ?? e[key];
     {
       education.map((e, i) => (
         <li class="entry" data-reveal style={`--i: ${i}`}>
-          {/* Decorative: the institution's name is right next to it. */}
-          <img class="entry__logo" src={e.logo} alt="" width="40" height="40" loading="lazy" decoding="async" />
-          <div class="entry__body">
+          <p class="entry__year">{e.startDate.slice(0, 4)}</p>
+          <div class="entry__head">
             <h3 class="entry__title">{localize(e, "title")}</h3>
-            <p class="entry__org">{e.institution}</p>
             <p class="entry__date">
               {formatPeriod(e.startDate, e.endDate, currentLanguage, t("experience.currently"))}
             </p>
           </div>
+          <p class="entry__org">
+            {/* Decorative: the institution's name is right next to it. */}
+            {e.logo && <img class="entry__logo" src={e.logo} alt="" width="18" height="18" loading="lazy" decoding="async" />}
+            {e.institution}
+          </p>
         </li>
       ))
     }
@@ -33,54 +36,12 @@ const localize = (e, key) => e.translation?.[currentLanguage]?.[key] ?? e[key];
 </section>
 
 <style>
-  /* The logo sits in its own column, so the text keeps the résumé entry's alignment. */
-  .entry {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
-    align-items: center;
-    column-gap: 14px;
-  }
-
   .entry__logo {
-    display: block;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-lg);
-    object-fit: cover;
-  }
-
-  /* Like Experience: course and date on the first line, the institution below it. */
-  .entry__body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "title date"
-      "org   org";
-    align-items: baseline;
-    column-gap: 24px;
-  }
-
-  .entry__title {
-    grid-area: title;
-  }
-
-  .entry__org {
-    grid-area: org;
-    margin: 0;
-  }
-
-  .entry__date {
-    grid-area: date;
-  }
-
-  /* Phones: one column, reading course, institution, then date. */
-  @media only screen and (max-width: 600px) {
-    .entry__body {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        "title"
-        "org"
-        "date";
-    }
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    margin-right: 0.2em;
+    border-radius: var(--radius-sm);
+    vertical-align: -0.25em;
   }
 </style>

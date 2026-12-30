@@ -55,13 +55,13 @@ const projects = [
   },
   {
     name: "wtxted",
-    description: "Text editor that runs in the terminal on Unix-like systems.",
+    description: "Terminal text editor, built following the hecto tutorial.",
     built_with: ["Rust"],
     url: "https://github.com/sebbjf/wtxted",
     image: "wtxted.jpg",
     translation: {
       es: {
-        description: "Editor de texto que funciona en la terminal de sistemas tipo Unix.",
+        description: "Editor de texto para la terminal, hecho siguiendo el tutorial hecto.",
       },
     },
   },

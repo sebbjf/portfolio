@@ -1,15 +1,11 @@
 {
+  "nav": {
+    "background": "Trayectoria"
+  },
   "hero": {
-    "title": "Sobre mí",
-    "about": "Estudio Desarrollo de Aplicaciones Web en el Institut TIC de Barcelona. Diseño interfaces y las desarrollo con <0>Astro y React</0>. Ahora estoy aprendiendo backend y machine learning. Antes trabajé en soporte informático.",
-    "projectsText": "Mira",
-    "projectsButton": "mis proyectos",
-    "contactText": "o",
-    "contactButton": "escríbeme",
-    "availableForWork": "Busco prácticas",
+    "tagline": "Diseño interfaces y las desarrollo",
     "role": "Desarrollador web",
-    "email": "Email",
-    "location": "Barcelona"
+    "email": "Email"
   },
   "skills": {
     "title": "Tecnologías"
@@ -49,8 +45,7 @@
       "text": "De cada foto saca los tres colores que más ocupan, después de juntar los tonos parecidos. El problema son las fotos como la de los girasoles, donde casi todo es pared y los tres salen grises. En esos casos cambia el último por un color vivo, siempre que esté en al menos el 5 % de la imagen.",
       "stage": "Fotos. Pulsa una para ponerla en el tablero o quitarla",
       "copy": "Copiar CSS",
-      "copied": "Copiado",
-      "copyError": "No se pudo copiar",
+        "copyError": "No se pudo copiar",
       "variables": "Variables CSS",
       "empty": "Pon una foto en el tablero",
       "count": "{n} colores en la paleta",
@@ -76,14 +71,12 @@
   },
   "contact": {
     "title": "Contacto",
-    "text": "Busco prácticas. Si tienes un puesto, un proyecto o simplemente una pregunta, el email es la mejor forma de contactarme.",
+    "text": "Busco prácticas. Escríbeme a:",
     "resume": "CV",
     "copy": "Copiar",
     "copyLabel": "Copiar dirección de email",
-    "copied": "Copiado",
     "copyError": "No se pudo copiar"
   },
-  "footer": "Hecho con <0>Astro</0>, desplegado con <1>Vercel</1>.",
   "meta": {
     "home": {
       "title": "Sebastian Jamito · Desarrollador web",
@@ -106,6 +99,7 @@
     "skipToContent": "Saltar al contenido",
     "mainNav": "Principal",
     "changeLanguage": "Cambiar idioma",
+    "toggleTheme": "Cambiar entre claro y oscuro",
     "newTab": "(se abre en una pestaña nueva)"
   },
   "notFound": {
@@ -191,6 +185,18 @@
       "text": "PhotoFolder se inclina al pasar el cursor y, al abrirlo, baja la tapa para enseñar las fotos. No las pide hasta que alguien abre la carpeta.",
       "label": "Demo de carpeta de fotos",
       "note": "Pulsa la carpeta para abrirla."
+    },
+    "galleries": {
+      "title": "Más componentes",
+      "note": "Son grabaciones.",
+      "lines": [
+        "Cuántos pasan de cada paso",
+        "Cada día de un vistazo",
+        "Una cifra y cuánto cambió",
+        "Un lado se abre en dos",
+        "Fotos en anillo",
+        "Fotos en una pared curva"
+      ]
     }
   }
 }

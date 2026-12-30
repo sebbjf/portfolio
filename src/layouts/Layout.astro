@@ -10,15 +10,27 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  image?: string;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, image } = Astro.props;
 ---
 
 <!doctype html>
 <html lang={Astro.currentLocale}>
   <head>
-    <SEO title={title} description={description} noindex={noindex} />
+    <SEO title={title} description={description} noindex={noindex} image={image} />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // A theme chosen with the header button, applied before first paint.
+      try {
+        const theme = localStorage.getItem("color-scheme");
+        if (theme) {
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+          for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = theme === "light" ? "#f7f6f2" : "#121211";
+        }
+      } catch {}
+    </script>
     <script is:inline>
       document.documentElement.classList.add("js");
       // Project cards and their case-study covers morph into each other (see styles.css). Any other navigation,

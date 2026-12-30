@@ -21,6 +21,18 @@
     @media (max-width:380px){.layout{padding:12px}.mode,.reset{padding:6px 9px}}
     @media (pointer:coarse){.mode,.reset{min-height:44px}}
   </style>
+  <script>
+    // Follow the theme of the page that embeds the demo (color-scheme meta, else the system).
+    const system = matchMedia("(prefers-color-scheme: light)");
+    const pinned = parent.document.querySelector('meta[name="color-scheme"]');
+    const sync = () => {
+      const theme = pinned?.content;
+      document.documentElement.dataset.theme = theme === "light" || theme === "dark" ? theme : system.matches ? "light" : "dark";
+    };
+    sync();
+    system.addEventListener("change", sync);
+    if (pinned) new MutationObserver(sync).observe(pinned, { attributeFilter: ["content"] });
+  </script>
 </head>
 <body><main id="root"></main><script type="module" src="./demo.js"></script></body>
 </html>

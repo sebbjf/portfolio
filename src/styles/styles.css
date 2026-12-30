@@ -1,33 +1,34 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  --text: #e9e6df;
-  --text-strong: #f7f5f0;
-  --text-muted: #b5b1a8;
-  --text-subtle: #8c887f;
-  --background: #121211;
-  --surface: #1a1a18;
-  --surface-hover: #22221f;
-  --border: #2e2d2a;
-  --border-strong: #4a4843;
+  --text: light-dark(#2b2a26, #e9e6df);
+  --text-strong: light-dark(#121211, #f7f5f0);
+  --text-muted: light-dark(#57544d, #b5b1a8);
+  --text-subtle: light-dark(#6f6c64, #8c887f);
+  --background: light-dark(#f7f6f2, #121211);
+  --surface: light-dark(#efede7, #1a1a18);
+  --surface-hover: light-dark(#e7e4dc, #22221f);
+  --border: light-dark(#e0ddd4, #2e2d2a);
+  --border-strong: light-dark(#c4c0b5, #4a4843);
+  /* The line under links at rest: 3:1 on the page, so a link shows without hovering. */
+  --underline: light-dark(#8f8b80, #6e6b64);
 
-  /* No accent hue: the accent is just brighter ink. Green marks the "available" status only. */
+  /* --accent is just brighter ink. */
   --accent: var(--text-strong);
-  --accent-soft: rgb(247 245 240 / 0.1);
-  --status: #7fbf5a;
-  /* Gold marks a first-place award only. */
-  --trophy: #e2b33c;
+  --accent-soft: light-dark(rgb(18 18 17 / 0.08), rgb(247 245 240 / 0.1));
+  /* The one hue of the page: the first-place trophy and the light under the mouse in Contact. */
+  --gold: light-dark(#916707, #e2b33c);
 
   /* Floating chrome (header, mobile menu, language menu) sits on translucent glass, and its
      controls are tinted with white rather than with a surface color. */
-  --chrome-bg: rgb(22 22 22 / 0.74);
-  --chrome-panel: rgb(19 19 19 / 0.92);
-  --chrome-border: rgb(255 255 255 / 0.06);
-  --tint-hover: rgb(255 255 255 / 0.08);
-  --tint-active: rgb(255 255 255 / 0.12);
-  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+  --chrome-bg: light-dark(rgb(255 255 255 / 0.74), rgb(22 22 22 / 0.74));
+  --chrome-panel: light-dark(rgb(255 255 255 / 0.94), rgb(19 19 19 / 0.92));
+  --chrome-border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.06));
+  --tint-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
+  --tint-active: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.12));
+  --shadow-float: 0 12px 32px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.45));
   /* Warm ink, same hue as --text-strong, so the light belongs to the palette. */
-  --glow: rgb(247 245 240 / 0.16);
+  --glow: light-dark(rgb(255 255 255 / 0.9), rgb(247 245 240 / 0.16));
 
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -42,8 +43,27 @@
   /* Minimum hit area for touch input (WCAG 2.5.5). */
   --tap: 44px;
 
-  --z-dropdown: 10;
   --z-header: 100;
+
+  /* light-dark() only takes colours: 1 in the dark theme, for the filters that ink the logos. */
+  --dark: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dark: 1;
+  }
+}
+
+/* The header button pins a theme by writing the color-scheme meta (Layout.astro). */
+:root:has(meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --dark: 0;
+}
+
+:root:has(meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --dark: 1;
 }
 
 @font-face {
@@ -94,6 +114,8 @@ html {
   scroll-behavior: smooth;
   /* Headings land below the header pill fixed to the top. */
   scroll-padding-top: 88px;
+  /* And whatever takes the keyboard focus stops above the blurred edge. */
+  scroll-padding-bottom: 88px;
   /* Phones in landscape must not inflate text, and taps shouldn't flash grey. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -107,6 +129,47 @@ body {
   color: var(--text);
   background-color: var(--background);
   -webkit-font-smoothing: antialiased;
+}
+
+/* The page dissolves at the bottom edge of the screen instead of being cut. The first screen is left
+   sharp: the edge appears as the scroll starts, and clears as the footer arrives. */
+@media screen {
+  @supports (animation-timeline: scroll()) {
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto 0 0;
+      z-index: calc(var(--z-header) - 1);
+      height: 80px;
+      background: linear-gradient(transparent, var(--background));
+      backdrop-filter: blur(6px);
+      mask: linear-gradient(transparent, #000 70%);
+      pointer-events: none;
+      opacity: 0;
+      animation:
+        edge-show linear both,
+        edge-clear linear forwards;
+      animation-timeline: scroll(root);
+      animation-range:
+        0 120px,
+        96% 100%;
+    }
+  }
+}
+
+@keyframes edge-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes edge-clear {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 .content {
@@ -224,7 +287,7 @@ img {
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #5c5a54;
+  background-color: var(--text-subtle);
 }
 
 @media only screen and (max-width: 768px) {
@@ -249,10 +312,11 @@ img {
 /* When the system asks for more contrast, borders and secondary ink step up; text already passes. */
 @media (prefers-contrast: more) {
   :root {
-    --text-muted: #d4d0c8;
-    --text-subtle: #b5b1a8;
-    --border: #4a4843;
-    --border-strong: #6e6b64;
+    --text-muted: light-dark(#3b3933, #d4d0c8);
+    --text-subtle: light-dark(#57544d, #b5b1a8);
+    --border: light-dark(#c4c0b5, #4a4843);
+    --border-strong: light-dark(#8f8b80, #6e6b64);
+    --underline: light-dark(#57544d, #b5b1a8);
   }
 }
 
@@ -314,6 +378,30 @@ img {
   ::view-transition-new(project-tilt-ui) {
     height: 100%;
     object-fit: cover;
+  }
+}
+
+/* Changing theme: the new one opens as a circle from the header button (Header.astro). */
+.theming::view-transition-old(root) {
+  animation: none;
+}
+
+.theming::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: theme-open 0.6s var(--ease-out);
+}
+
+/* Project covers stay part of the page here instead of travelling on their own. */
+.theming [style*="view-transition-name"] {
+  view-transition-name: none !important;
+}
+
+@keyframes theme-open {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-x) var(--theme-y));
   }
 }
 

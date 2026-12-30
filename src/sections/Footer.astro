@@ -1,32 +1,26 @@
----
-import Trans from "../components/Trans.astro";
----
-
 <footer class="footer__container">
   <div class="footer__content">
-    <div class="footer__left">
-      <Trans i18nKey="footer">
-        Made with <a
-        href="https://astro.build/"
-        target="_blank"
-        aria-describedby="new-tab-hint"
-        rel="noopener noreferrer"
-        class="footer__link">Astro</a
-      >, deployed with <a
-        href="https://vercel.com/"
-        target="_blank"
-        aria-describedby="new-tab-hint"
-        rel="noopener noreferrer"
-        class="footer__link">Vercel</a
-      >.
-      </Trans>
+    <div class="footer__place">
+      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+        <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.800 12 21 12 21Z M12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"></path>
+      </svg>
+      Barcelona · <span class="footer__clock" data-clock aria-hidden="true"></span>
     </div>
-    <div class="footer__right">© {new Date().getFullYear()} · @sebbjf</div>
+    <div class="footer__right">© {new Date().getFullYear()}</div>
   </div>
 </footer>
 
+<script>
+  // Barcelona time.
+  const $clock = document.querySelector("[data-clock]");
+  const format = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" });
+  const tick = () => ($clock.textContent = format.format(new Date()));
+  tick();
+  setInterval(tick, 1000);
+</script>
+
 <style>
-  /* A quiet bar closing the page, with no rule: the credit on the left and the year on the right. */
+  /* A quiet bar closing the page, with no rule: the place and its time, and the year. */
   .footer__container {
     margin-top: 96px;
     padding: 0 0 40px;
@@ -42,23 +36,13 @@ import Trans from "../components/Trans.astro";
     justify-content: space-between;
   }
 
-  /* Muted until hovered, like the links in Contact. */
-  .footer__link {
-    color: var(--text-muted);
-    text-decoration: underline;
-    text-decoration-color: var(--border-strong);
-    text-underline-offset: 3px;
-    transition:
-      color 0.2s var(--ease-out),
-      text-decoration-color 0.2s var(--ease-out);
+  .footer__place {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
 
-    &:hover {
-      color: var(--text-strong);
-      text-decoration-color: currentColor;
-    }
-
-    &:active {
-      color: var(--text);
-    }
+  .footer__clock {
+    font-variant-numeric: tabular-nums;
   }
 </style>

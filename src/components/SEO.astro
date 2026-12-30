@@ -1,24 +1,36 @@
 ---
-import { locales, localizePath } from "../utils/i18n";
+import { locales, localizePath, useTranslations } from "../utils/i18n";
 
 interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  image?: string; // link-preview card (1200x630) in public/; the default is the site's own, one per language
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, image } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Same address as each page's canonical, which ends in a slash.
+const alternate = (code: string) => new URL(localizePath(Astro.url.pathname, code).replace(/\/?$/, "/"), Astro.site);
 const locale = Astro.currentLocale === "es" ? "es_ES" : "en_US";
-// Link-preview card (1200x630), one per language: name, role and domain on the site's dark page.
-const ogImage = new URL(`/og/og-${Astro.currentLocale === "es" ? "es" : "en"}.png`, Astro.site);
+// Who the site is about, for search engines.
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Sebastian Jamito",
+  url: Astro.site,
+  jobTitle: useTranslations(Astro.currentLocale)("hero.role"),
+  sameAs: ["https://github.com/sebbjf"],
+};
+const ogImage = new URL(image ?? `/og/og-${Astro.currentLocale === "es" ? "es" : "en"}.png`, Astro.site);
 ---
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="theme-color" content="#121211" />
+<meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" type="image/png" href="/favicon.png" />
@@ -48,11 +60,14 @@ const ogImage = new URL(`/og/og-${Astro.currentLocale === "es" ? "es" : "en"}.pn
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 
+<link rel="alternate" hreflang="x-default" href={alternate("en")} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+
 <meta name="author" content="Sebastian Jamito" />
 <meta name="generator" content={Astro.generator} />
 
 {
   locales.map((code) => (
-    <link rel="alternate" hreflang={code} href={new URL(localizePath(Astro.url.pathname, code), Astro.site)} />
+    <link rel="alternate" hreflang={code} href={alternate(code)} />
   ))
 }

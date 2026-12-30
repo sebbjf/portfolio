@@ -17,6 +17,7 @@ const localize = (e, key) => e.translation?.[currentLanguage]?.[key] ?? e[key];
     {
       experience.map((e, i) => (
         <li class="entry" data-reveal style={`--i: ${i}`}>
+          <p class="entry__year">{e.startDate.slice(0, 4)}</p>
           <div class="entry__head">
             <h3 class="entry__title">{localize(e, "position")}</h3>
             <p class="entry__date">
@@ -35,9 +36,6 @@ const localize = (e, key) => e.translation?.[currentLanguage]?.[key] ?? e[key];
 </section>
 
 <style>
-  .entry__org {
-    margin: 0;
-  }
   .entry__place {
     color: var(--text-muted);
   }

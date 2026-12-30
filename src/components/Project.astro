@@ -1,7 +1,5 @@
 ---
 import { Image } from "astro:assets";
-import Svg from "./Svg.astro";
-import skills from "../consts/skills.js";
 import { localizePath } from "../utils/i18n";
 
 interface Project {
@@ -25,16 +23,6 @@ const link = page
   ? { href: localizePath(page, Astro.currentLocale) }
   : { href: projectData.url, target: "_blank", rel: "noopener noreferrer", "aria-describedby": "new-tab-hint" };
 
-// Stack icons: the ones in Skills, plus a few that only projects use. A name without an icon is skipped.
-const stackIcons = new Map([
-  ...skills.map((s) => [s.name, s.icon] as const),
-  ["TypeScript", "/img/technologies/typescript.svg"],
-  ["Tailwind", "/img/technologies/tailwindcss.svg"],
-  ["Rust", "/img/technologies/rust.svg"],
-  ["Discord.js", "/img/technologies/discord.svg"],
-]);
-const stack = projectData.built_with.filter((name) => stackIcons.has(name));
-
 // Screenshots live in src/assets so Astro can resize them and convert them to WebP at build time.
 const screenshots = import.meta.glob<{ default: ImageMetadata }>("../assets/projects/*", { eager: true });
 const screenshot = screenshots[`../assets/projects/${projectData.image}`]?.default;
@@ -56,7 +44,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
 
 <li class:list={["project", { "project--wide": wide }]} data-reveal data-morph={page && ""} style={`--i: ${index}`}>
   <a class="project__link" {...link}>
-    <span class="project__media" style={page && `view-transition-name: project-${page.slice(1)}`}>
+    <div class="project__media" style={page && `view-transition-name: project-${page.slice(1)}`}>
       <Image
         class="project__thumb"
         src={screenshot}
@@ -73,27 +61,14 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
           <video class="project__video" src={projectData.video} muted loop playsinline preload="none" aria-hidden="true" />
         )
       }
-    </span>
+      <h3 class="project__title">{projectData.name}</h3>
+      <svg class="project__arrow" style={page && "--nudge: 3px, 0px"} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d={page ? "M5 12h14M13 6l6 6-6 6" : "M7 17 17 7M8 7h9v9"} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </div>
     <div class="project__body">
-      <div class="project__head">
-        <h3 class="project__title">{projectData.name}</h3>
-        {
-          stack.length > 0 && (
-            <ul class="project__stack">
-              {stack.map((name) => (
-                <li>
-                  <Svg src={stackIcons.get(name)} class="project__stack-icon" aria-hidden="true" />
-                  <span class="visually-hidden">{name}</span>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-        <svg class="project__arrow" style={page && "--nudge: 3px, 0px"} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path d={page ? "M5 12h14M13 6l6 6-6 6" : "M7 17 17 7M8 7h9v9"} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
-        </svg>
-      </div>
       <p class="project__description">{projectData.description}</p>
+      <p class="project__stack">{projectData.built_with.join(" · ")}</p>
     </div>
   </a>
 </li>
@@ -150,7 +125,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
 
   /* A soft, borderless frame in full color: the screenshot is the hero of the card. The frame stays
      put, like every other surface on the page. Hover does what it does everywhere else: whatever is
-     muted wakes up (here the screenshot brightens) and the one thing that moves springs (the
+     muted wakes up (here the description) and the one thing that moves springs (the
      arrow nudges). */
   .project__media {
     position: relative;
@@ -187,7 +162,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     z-index: 1;
     padding: 1px;
     border-radius: inherit;
-    background: radial-gradient(260px circle at var(--x) var(--y), rgb(247 245 240 / 0.28), transparent 75%);
+    background: radial-gradient(260px circle at var(--x) var(--y), rgb(from var(--text-strong) r g b / 0.28), transparent 75%);
     mask:
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);
@@ -212,8 +187,6 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     height: 100%;
     object-fit: cover;
     object-position: top center;
-    filter: brightness(0.85);
-    transition: filter 0.3s var(--ease-out);
   }
 
   .project__video {
@@ -230,18 +203,31 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     opacity: 1;
   }
 
-  /* The title and the arrow share one line; the arrow sits at the end. */
-  .project__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    margin-top: 16px;
+  /* Name and arrow sit on the screenshot, over a shade that keeps them readable in both themes. The
+     blur melts whatever text the screenshot has behind the name. */
+  .project__media::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 64px;
+    z-index: 1;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+    backdrop-filter: blur(10px);
+    mask: linear-gradient(transparent, #000 65%);
+    pointer-events: none;
+  }
+
+  .project__body {
+    margin-top: 12px;
   }
 
   .project__title {
-    min-width: 0;
+    position: absolute;
+    left: 16px;
+    bottom: 12px;
+    z-index: 2;
     margin: 0;
+    color: #f7f5f0;
     font-size: 1rem;
     font-weight: 500;
     text-decoration: underline;
@@ -251,37 +237,32 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
   }
 
   .project__description {
-    margin: 6px 0 0;
+    margin: 0;
     color: var(--text-muted);
     transition: color 0.25s var(--ease-out);
   }
 
-  /* The stack: small, flat, in the quietest ink. It is a detail, not a feature, so it never reacts. */
+  /* The stack: small, in the quietest ink. It is a detail, not a feature, so it never reacts. */
   .project__stack {
-    display: flex;
-    align-self: center;
-    gap: 10px;
-    margin: 0 0 0 auto;
-    padding: 0;
-    list-style: none;
+    margin: 2px 0 0;
+    font-size: 0.87rem;
     color: var(--text-subtle);
-  }
-
-  .project__stack-icon {
-    display: block;
-    width: 14px;
-    height: 14px;
-    fill: currentColor;
   }
 
   /* It nudges the way it points: up and out, or right (--nudge) when the card opens its own page. */
   .project__arrow {
-    flex-shrink: 0;
-    align-self: center;
-    color: var(--text-subtle);
-    transition:
-      color 0.25s var(--ease-out),
-      transform 0.45s var(--ease-spring);
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+    border-radius: 999px;
+    background-color: rgb(18 18 17 / 0.8);
+    color: #f7f5f0;
+    transition: transform 0.45s var(--ease-spring);
   }
 
   .project__link:focus-visible {
@@ -290,28 +271,16 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     }
 
     .project__arrow {
-      color: var(--text-strong);
       transform: translate(var(--nudge, 2px, -2px));
     }
 
     .project__description {
       color: var(--text);
     }
-
-    .project__thumb {
-      filter: none;
-    }
   }
 
   .project__link:active .project__media {
     transform: scale(0.985);
-  }
-
-  /* Touch screens never trigger the hover reveal, so show the screenshots at full brightness. */
-  @media (hover: none) {
-    .project__thumb {
-      filter: none;
-    }
   }
 
   /* Only devices that can hover get the hover reveal; on touch it would stick after a tap. */
@@ -322,16 +291,11 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
       }
 
       .project__arrow {
-        color: var(--text-strong);
         transform: translate(var(--nudge, 2px, -2px));
       }
 
       .project__description {
         color: var(--text);
-      }
-
-      .project__thumb {
-        filter: none;
       }
     }
   }

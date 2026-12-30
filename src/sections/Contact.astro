@@ -1,20 +1,17 @@
 ---
-import { useTranslations, localizePath } from "../utils/i18n";
+import { useTranslations } from "../utils/i18n";
 
 const t = useTranslations(Astro.currentLocale);
 
 const email = "hi@sebastianjf.com";
 
-const channels = [
-  // { label: "LinkedIn", href: "https://www.linkedin.com/in/sebastian-jf/" },
-  { label: "GitHub", href: "https://github.com/sebbjf/" },
-  { label: t("contact.resume"), href: localizePath("/resume", Astro.currentLocale) },
-];
 ---
 
 <section class="contact" aria-labelledby="contact">
   <h2 id="contact" class="contact__title" data-reveal>{t("contact.title")}</h2>
-  <p class="contact__text" data-reveal style="--i: 1">{t("contact.text")}</p>
+  <div data-reveal style="--i: 1">
+    <p class="contact__text">{t("contact.text")}</p>
+  </div>
   <div class="contact__email" id="contact-email" data-reveal style="--i: 2">
     <a class="contact__mail" href={`mailto:${email}`} aria-label={email}>
       {[...email].map((char, n) => <span class="contact__char" style={`--n: ${n}`} aria-hidden="true">{char}</span>)}
@@ -33,24 +30,19 @@ const channels = [
     </button>
     <span class="visually-hidden" id="email-copy-status" role="status"></span>
   </div>
-  <ul class="contact__links" data-reveal style="--i: 3">
-    {
-      channels.map(({ label, href }) => (
-        <li>
-          <a class="contact__link" href={href} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">
-            {label}
-            <svg class="contact__arrow" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-              <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
 </section>
 
 <script>
   import { swapLabel } from "../utils/swapLabel";
+
+  // Gold shows in the sentence and the address only where the mouse is.
+  for (const $glow of document.querySelectorAll<HTMLElement>(".contact__text, .contact__mail")) {
+    $glow.addEventListener("pointermove", (event) => {
+      const { left, top } = $glow.getBoundingClientRect();
+      $glow.style.setProperty("--glow-x", `${event.clientX - left}px`);
+      $glow.style.setProperty("--glow-y", `${event.clientY - top}px`);
+    });
+  }
 
   const $copy = document.getElementById("email-copy");
   const $status = document.getElementById("email-copy-status");
@@ -71,9 +63,8 @@ const channels = [
     }, 2000);
   };
 
-  // The page's signature: the letters of the address hop in a wave. It plays on hover (CSS), when a
-  // copy succeeds, and on arriving from "get in touch" or "available for work" once the scroll
-  // settles, so the eye lands on how to reach me. Skipped with reduced motion.
+  // The page's signature: the letters of the address hop in a wave. It plays when a
+  // copy succeeds. Skipped with reduced motion.
   const $mail = document.querySelector(".contact__mail");
   let waveTimeout: ReturnType<typeof setTimeout>;
 
@@ -85,19 +76,6 @@ const channels = [
     clearTimeout(waveTimeout);
     waveTimeout = setTimeout(() => $mail.classList.remove("contact__mail--wave"), 1600);
   };
-
-  document.querySelectorAll("a[data-flash-contact]").forEach((link) => {
-    link.addEventListener("click", () => {
-      let done = false;
-      const run = () => {
-        if (done) return;
-        done = true;
-        waveEmail();
-      };
-      window.addEventListener("scrollend", run, { once: true });
-      setTimeout(run, 1000); // no scrollend support, or already at Contact
-    });
-  });
 
   $copy.addEventListener("click", () => {
     navigator.clipboard
@@ -131,6 +109,54 @@ const channels = [
     color: var(--text);
   }
 
+  /* Gold light around the mouse, fading into the ink, clipped to the letters. One gradient only:
+     with two stacked, the lower one tints the antialiased edges even where it is covered. The color
+     fades in and out through --glow-mix, and stays where the mouse left while it goes. Mouse only: touch keeps the plain sentence. */
+  @property --glow-mix {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  @media (hover: hover) and (forced-colors: none) {
+    p.contact__text,
+    a.contact__mail {
+      --ink: var(--text-muted);
+      /* On near-black the full gold shouts: there it is washed halfway into the muted ink. */
+      --light: light-dark(var(--gold), color-mix(in oklab, var(--gold) 55%, var(--text-muted)));
+      background: radial-gradient(
+        110px circle at var(--glow-x, -200px) var(--glow-y, -200px),
+        color-mix(in oklab, var(--light) var(--glow-mix), var(--ink)) 25%,
+        var(--ink) 100%
+      );
+      background-clip: text;
+      color: transparent;
+      transition:
+        --glow-mix 1.4s ease-in-out,
+        border-color 0.25s var(--ease-out);
+
+      &:hover {
+        --glow-mix: 100%;
+        transition-duration: 0.9s, 0.25s;
+      }
+    }
+
+    a.contact__mail {
+      --ink: var(--text-strong);
+
+      /* currentColor is transparent here. */
+      &:hover {
+        border-color: var(--ink);
+      }
+
+      /* Clipped backgrounds lose letters that move, so the copy wave is plain ink. */
+      &.contact__mail--wave {
+        background: none;
+        color: var(--ink);
+      }
+    }
+  }
+
   .contact__email {
     position: relative;
     isolation: isolate;
@@ -142,10 +168,9 @@ const channels = [
   }
 
   /* A faint underline at rest that brightens on hover, like the other links on the page. */
-  .contact__mail,
-  .contact__link {
+  .contact__mail {
     padding-bottom: 2px;
-    border-bottom: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--underline);
     transition:
       border-color 0.25s var(--ease-out),
       color 0.2s var(--ease-out);
@@ -170,17 +195,9 @@ const channels = [
     }
   }
 
-  /* On hover the letters hop up in a quick wave, left to right, each on the page's spring, and
-     settle back when the cursor leaves. */
   .contact__char {
     display: inline-block;
     white-space: pre;
-    transition: translate 0.5s var(--ease-spring);
-    transition-delay: calc(var(--n) * 18ms);
-  }
-
-  .contact__mail:hover .contact__char {
-    translate: 0 -3px;
   }
 
   /* Borderless: muted text that wakes up on a soft wash, like the links in the header. */
@@ -234,35 +251,6 @@ const channels = [
     animation-delay: calc(var(--n) * 30ms);
   }
 
-  .contact__links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px 24px;
-    margin: 18px 0 0;
-  }
-
-  .contact__link {
-    color: var(--text-muted);
-
-    &:hover {
-      color: var(--text-strong);
-    }
-  }
-
-  .contact__arrow {
-    display: inline-block;
-    margin-left: 4px;
-    vertical-align: -2px;
-    color: var(--text-subtle);
-    transition: transform 0.45s var(--ease-spring), color 0.2s var(--ease-out);
-  }
-
-  .contact__link:hover .contact__arrow {
-    color: currentColor;
-    transform: translate(2px, -2px);
-  }
-
   @media only screen and (max-width: 768px) {
     .contact {
       margin-top: 72px;
@@ -270,15 +258,8 @@ const channels = [
     }
   }
 
-  /* Touch: links and the copy button reach the minimum tap size. */
+  /* Touch: the copy button reaches the minimum tap size. */
   @media (pointer: coarse) {
-    /* The row is tall, not the link, so the underline stays under the text. */
-    .contact__links li {
-      display: flex;
-      align-items: center;
-      min-height: var(--tap);
-    }
-
     .contact__copy {
       position: relative;
       min-height: 36px;

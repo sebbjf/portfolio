@@ -17,13 +17,11 @@ const localize = (a, key) => (a.translation && a.translation[currentLanguage]?.[
     {
       awards.map((a, i) => (
         <li class="entry" data-reveal style={`--i: ${i}`}>
-          <div class="entry__head">
-            <h3 class="entry__title">
-              {a.firstPlace && <TrophyIcon class="trophy" aria-hidden="true" />}
-              {localize(a, "title")}
-            </h3>
-            <p class="entry__date">{a.date}</p>
-          </div>
+          <p class="entry__year">{a.date}</p>
+          <h3 class="entry__title">
+            {a.firstPlace && <TrophyIcon class="trophy" aria-hidden="true" />}
+            {localize(a, "title")}
+          </h3>
           <p class="entry__org">
             {a.url ? (
               <a class="entry__link" href={a.url} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">
@@ -41,10 +39,6 @@ const localize = (a, key) => (a.translation && a.translation[currentLanguage]?.[
 </section>
 
 <style>
-  .entry__org {
-    margin: 0;
-  }
-
   /* Inline with the title; the title already says "First Place", so the icon is decorative. */
   .trophy {
     display: inline-block;
@@ -52,7 +46,7 @@ const localize = (a, key) => (a.translation && a.translation[currentLanguage]?.[
     height: 1em;
     margin-right: 0.12em;
     vertical-align: -0.125em;
-    color: var(--trophy);
+    color: var(--gold);
   }
 
   /* Once, as the award scrolls in: a small wiggle and a flash of gold. */
@@ -63,7 +57,7 @@ const localize = (a, key) => (a.translation && a.translation[currentLanguage]?.[
   @keyframes trophy-shine {
     25% {
       transform: scale(1.35) rotate(-12deg);
-      filter: drop-shadow(0 0 8px var(--trophy)) brightness(1.4);
+      filter: drop-shadow(0 0 8px var(--gold)) brightness(1.4);
     }
     50% {
       transform: scale(1.2) rotate(9deg);

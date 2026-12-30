@@ -1,15 +1,11 @@
 {
+  "nav": {
+    "background": "Background"
+  },
   "hero": {
-    "title": "About me",
-    "about": "I'm studying Web Application Development at Institut TIC de Barcelona. I design interfaces and build them with <0>Astro and React</0>. Right now I'm learning backend and machine learning. Before this, I worked in IT support.",
-    "projectsText": "See",
-    "projectsButton": "my projects",
-    "contactText": "or",
-    "contactButton": "get in touch",
-    "availableForWork": "Open to internships",
+    "tagline": "I design interfaces and build them",
     "role": "Web developer",
-    "email": "Email",
-    "location": "Barcelona"
+    "email": "Email"
   },
   "skills": {
     "title": "Skills"
@@ -49,8 +45,7 @@
       "text": "It groups similar tones and takes the three colors that cover the most of each photo. The trouble is photos like the sunflowers, where most of the picture is wall and all three come out gray. When that happens it swaps the last one for a vivid color, as long as that color is in at least 5% of the image.",
       "stage": "Photos. Press one to put it on the board or take it off",
       "copy": "Copy CSS",
-      "copied": "Copied",
-      "copyError": "Couldn’t copy",
+        "copyError": "Couldn’t copy",
       "variables": "CSS variables",
       "empty": "Put a photo on the board",
       "count": "{n} colors in the palette",
@@ -76,14 +71,12 @@
   },
   "contact": {
     "title": "Contact",
-    "text": "I’m looking for an internship. If you have a role, a project or just a question, email is the best way to reach me.",
+    "text": "I’m looking for an internship. Reach me at:",
     "resume": "CV",
     "copy": "Copy",
     "copyLabel": "Copy email address",
-    "copied": "Copied",
     "copyError": "Couldn’t copy"
   },
-  "footer": "Made with <0>Astro</0>, deployed with <1>Vercel</1>.",
   "meta": {
     "home": {
       "title": "Sebastian Jamito · Web developer",
@@ -106,6 +99,7 @@
     "skipToContent": "Skip to content",
     "mainNav": "Main",
     "changeLanguage": "Change language",
+    "toggleTheme": "Switch between light and dark",
     "newTab": "(opens in a new tab)"
   },
   "notFound": {
@@ -191,6 +185,18 @@
       "text": "PhotoFolder leans towards your pointer and, when you open it, drops its front to show the photos. It only asks for them once somebody opens the folder.",
       "label": "Photo folder demo",
       "note": "Press the folder to open it."
+    },
+    "galleries": {
+      "title": "More components",
+      "note": "These are recordings.",
+      "lines": [
+        "Who goes on at each step",
+        "Every day at a glance",
+        "A number and how it changed",
+        "One side unfolds into two",
+        "Photos in a ring",
+        "Photos on a curved wall"
+      ]
     }
   }
 }

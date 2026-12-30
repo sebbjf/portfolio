@@ -1,10 +1,26 @@
-/* The résumé entry, shared by Experience, Education and Awards: bold title, italic organization,
-   date on the right with tabular numerals, muted description below. Sections import this file. */
+/* The entry shared by Experience, Education and Awards, set like an index: a hairline, the
+   year in its own column, and the text beside it with the months on the right.
+   Sections import this file. */
 .entries {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
   margin: 0;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  padding: 16px 0 24px;
+  border-top: 1px solid var(--border);
+
+  & > :not(.entry__year) {
+    grid-column: 2;
+  }
+}
+
+.entry__year {
+  grid-row: 1 / span 3;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
 }
 
 .entry__head {
@@ -22,13 +38,14 @@
 }
 
 .entry__org {
+  margin: 0;
   font-weight: 400;
 }
 
 .entry__link {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--border-strong);
+  text-decoration-color: var(--underline);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.2s var(--ease-out);
 
@@ -44,18 +61,11 @@
 .entry__date {
   margin: 0;
   font-variant-numeric: tabular-nums;
-  color: var(--text);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
 .entry__description {
   margin: 2px 0 0;
   color: var(--text-muted);
-}
-
-/* Phones stack title, organization and date, so each entry is taller and needs more air between. */
-@media only screen and (max-width: 768px) {
-  .entries {
-    gap: 24px;
-  }
 }

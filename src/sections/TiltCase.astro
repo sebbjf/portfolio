@@ -10,6 +10,17 @@ const repo = "https://github.com/sebbjf/tilt-ui";
 const u = t("tilt.undo");
 const a = t("tilt.action");
 const f = t("tilt.folder");
+const g = t("tilt.galleries");
+// Recordings, one light and one dark. Each has a `-still` frame, shown with reduced motion or when paused.
+// Same order as `tilt.galleries.lines`.
+const galleries = [
+  { file: "funnel-steps-dark", name: "FunnelSteps", width: 600, height: 418 },
+  { file: "heat-grid-dark", name: "HeatGrid", width: 600, height: 376 },
+  { file: "metric-card-light", name: "MetricCard", width: 600, height: 436 },
+  { file: "nest-switch-light", name: "NestSwitch", width: 600, height: 84 },
+  { file: "photo-orbit-light", name: "PhotoOrbit", width: 480, height: 234 },
+  { file: "photo-tunnel-dark", name: "PhotoTunnel", width: 480, height: 180 },
+];
 const locale = Astro.currentLocale === "es" ? "es" : "en";
 const poster = await getImage({ src: cover, width: 1400, format: "webp" });
 ---
@@ -66,6 +77,27 @@ const poster = await getImage({ src: cover, width: 1400, format: "webp" });
     <p class="note">{f.note}</p>
   </section>
 
+  <section aria-labelledby="galleries-heading">
+    <h2 id="galleries-heading">{g.title}</h2>
+    <div class="galleries">
+      {galleries.map(({ file, name, width, height }, i) => (
+        <figure class="piece">
+          <div class:list={["gallery", { "gallery--light": file.endsWith("light") }]}>
+            <picture>
+              <source class="gallery__still" media="(prefers-reduced-motion: reduce)" srcset={`/img/tilt/${file}-still.webp`} />
+              <img src={`/img/tilt/${file}.webp`} width={width} height={height} alt="" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          <figcaption><span>{name}</span> {g.lines[i]}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="note galleries__note">
+      {g.note}
+      <button class="galleries__toggle" id="galleries-toggle" type="button" data-play={t("tilt.film.play")} data-pause={t("tilt.film.pause")} hidden></button>
+    </p>
+  </section>
+
   <p class="case__actions case__end">
     <a class="btn" href={app + "/#components"} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">{t("tilt.end")}</a>
     <a class="link" href={home}>{t("tilt.backEnd")}</a>
@@ -100,6 +132,20 @@ const poster = await getImage({ src: cover, width: 1400, format: "webp" });
       sync();
     }).observe(film);
   }
+
+  // The galleries are animated images: pausing them shows their still frames.
+  const galleriesToggle = document.querySelector<HTMLButtonElement>("#galleries-toggle");
+  if (galleriesToggle) {
+    let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const label = () => { galleriesToggle.textContent = playing ? galleriesToggle.dataset.pause! : galleriesToggle.dataset.play!; };
+    label();
+    galleriesToggle.hidden = false;
+    galleriesToggle.addEventListener("click", () => {
+      playing = !playing;
+      document.querySelectorAll<HTMLSourceElement>(".gallery__still").forEach((still) => (still.media = playing ? "not all" : "all"));
+      label();
+    });
+  }
 </script>
 <style>
   .case, .case * { box-sizing: border-box; }
@@ -120,19 +166,31 @@ const poster = await getImage({ src: cover, width: 1400, format: "webp" });
   .case__head .case__actions { margin-top: 20px; }
   .case__end { padding-bottom: 88px; }
   .btn { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 16px; border-radius: 999px; background: var(--text-strong); color: var(--background); font-weight: 500; cursor: pointer; transition: background .2s var(--ease-out), scale .14s var(--ease-out); }
-  .btn:hover { background: #fff; }
+  .btn:hover { background: light-dark(#000, #fff); }
   .btn:active { scale: .97; }
-  .link { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+  .link { text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 3px; }
   .link:hover { text-decoration-color: currentColor; }
   .cover { position: relative; left: 50%; width: min(960px, 100vw - 48px); margin: 40px 0 0; translate: -50% 0; }
   .cover video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; background: var(--surface); }
-  .film__toggle { position: absolute; right: 12px; bottom: 12px; min-height: 32px; padding: 2px 14px; border-radius: 999px; background: rgb(18 18 17 / .86); color: var(--text-strong); font-size: .87rem; cursor: pointer; transition: background .2s var(--ease-out); }
+  .film__toggle { position: absolute; right: 12px; bottom: 12px; min-height: 32px; padding: 2px 14px; border-radius: 999px; background: rgb(from var(--background) r g b / .86); color: var(--text-strong); font-size: .87rem; cursor: pointer; transition: background .2s var(--ease-out); }
   .film__toggle:hover { background: var(--background); }
   .film__toggle:active { background: var(--surface-hover); }
   .demo-frame { display: block; width: 100%; margin: 24px 0 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
   .action-frame { height: 208px; }
   .undo-frame { height: 432px; }
   .folder-frame { height: 360px; }
+  /* The recordings carry their own theme, so the tiles don't follow the page's. */
+  .galleries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 24px 0 12px; }
+  .piece { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .piece figcaption { font-size: .87rem; color: var(--text-subtle); }
+  .piece figcaption span { margin-right: 4px; color: var(--text-strong); }
+  .gallery { flex: 1; display: grid; place-items: center; padding: 20px; border-radius: 14px; background: #1a1a18; box-shadow: inset 0 0 0 1px var(--chrome-border); }
+  .gallery--light { background: #eceae4; }
+  .gallery img { display: block; max-width: 100%; height: auto; }
+  .galleries__note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+  .galleries__toggle { min-height: 32px; color: var(--text-muted); text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 3px; cursor: pointer; }
+  .galleries__toggle:hover { color: var(--text-strong); text-decoration-color: currentColor; }
+  .galleries__toggle:active { color: var(--text-muted); }
   .undo-after { margin-top: 20px !important; }
   .note { font-size: .87rem; color: var(--text-subtle) !important; }
   pre { margin: 20px 0 0; padding: 16px; border-radius: 8px; background: var(--surface); overflow: auto; color: var(--text-muted); font-size: .8rem; }
@@ -145,5 +203,9 @@ const poster = await getImage({ src: cover, width: 1400, format: "webp" });
     .link { display: inline-flex; align-items: center; }
     .action-frame { height: 220px; }
     .undo-frame { height: 455px; }
+    .galleries__toggle { min-height: 44px; }
+  }
+  @media (max-width: 480px) {
+    .galleries { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
