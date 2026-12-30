@@ -15,7 +15,7 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 | Experiencia | datos: `src/consts/experience.js`; vista: `src/sections/Experience.astro` |
 | Estudios | datos: `src/consts/education.js`; vista: `src/sections/Education.astro` |
 | Premios | datos: `src/consts/awards.js`; vista: `src/sections/Awards.astro` |
-| Proyectos (lista) | `src/consts/projects.js`; capturas en `src/assets/projects/`, vídeos de hover en `public/videos/` |
+| Proyectos (lista) | `src/consts/projects.js`; portadas animadas en `src/components/Cover.astro` |
 | Proyectos (tarjeta, hover, aparición) | `src/components/Project.astro`, `src/sections/Projects.astro` |
 | Cambio de tema (botón y círculo que se abre) | `src/sections/Header.astro` y `.theming` en `src/styles/styles.css` |
 | Página de Tilt UI | `src/sections/TiltCase.astro`; textos: `tilt.*` en `translation.json`; galerías grabadas en `public/img/tilt/` |
@@ -29,6 +29,7 @@ Portfolio personal (sebastianjf.com): Astro 7, página estática, desplegada en 
 | Formato de fechas de los periodos | `src/utils/formatPeriod.js` |
 | Traducciones: `t()` y `localizePath()` | `src/utils/i18n.js` |
 | Textos con marcado (`<0>…</0>`) | `src/components/Trans.astro` |
+| «Siguiente proyecto» al final de Lino y Tilt UI | `src/components/NextProject.astro`; texto: `case.next` en `translation.json` |
 
 ## Estilos
 

@@ -9,7 +9,7 @@ const other = Astro.currentLocale === "es" ? "en" : "es";
 
 <header class="header__container" id="header">
   <a href={localizePath("/#", Astro.currentLocale)} class="header__title" aria-label="Sebastian Jamito">
-    <img class="header__logo" src="/img/logo/seb-white.png" alt="" width="32" height="22" />
+    <span class="header__logo" aria-hidden="true">seb</span>
   </a>
   <span class="header__divider" aria-hidden="true"></span>
   <nav aria-label={t("a11y.mainNav")}>
@@ -22,9 +22,16 @@ const other = Astro.currentLocale === "es" ? "en" : "es";
   </nav>
   <span class="header__divider" aria-hidden="true"></span>
   <button class="header__theme" id="theme-button" type="button" aria-label={t("a11y.toggleTheme")}>
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"></circle>
-      <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path>
+    <!-- A sun with a ring of dots in light, a crescent moon in dark: --dark drives it. -->
+    <svg class="theme-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <mask id="theme-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <rect width="24" height="24" fill="#fff"></rect>
+        <circle class="theme-icon__cut" cx="30" cy="0" r="7" fill="#000"></circle>
+      </mask>
+      <circle class="theme-icon__disc" cx="12" cy="12" r="5" mask="url(#theme-cut)"></circle>
+      <g class="theme-icon__rays">
+        {Array.from({ length: 8 }, (_, i) => <circle cx="12" cy="2.5" r="1.2" transform={`rotate(${i * 45} 12 12)`} />)}
+      </g>
     </svg>
   </button>
   <a
@@ -58,13 +65,10 @@ const other = Astro.currentLocale === "es" ? "en" : "es";
     } catch {}
   };
 
-  // The new theme opens as a circle from the button (styles.css); a plain switch without support.
+  // The new theme fades in (styles.css); a plain switch without support.
   $theme.addEventListener("click", () => {
     if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return switchTheme();
     const root = document.documentElement;
-    const { left, top, width, height } = $theme.getBoundingClientRect();
-    root.style.setProperty("--theme-x", `${left + width / 2}px`);
-    root.style.setProperty("--theme-y", `${top + height / 2}px`);
     root.classList.add("theming");
     const transition = document.startViewTransition(switchTheme);
     // A second click skips the first transition: only the last one clears the class.
@@ -166,6 +170,31 @@ const other = Astro.currentLocale === "es" ? "en" : "es";
     moveIndicator();
     requestAnimationFrame(() => $navbar.classList.add("header__list--ready"));
   });
+  // The letters of "seb" gain weight near the cursor, like the name on the home screen.
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const $link = document.querySelector<HTMLElement>(".header__title")!;
+    const $logo = $link.querySelector<HTMLElement>(".header__logo")!;
+    const letters = [...$logo.textContent!.trim()].map((char) => {
+      const letter = document.createElement("span");
+      letter.className = "header__letter";
+      letter.textContent = char;
+      return letter;
+    });
+    $logo.replaceChildren(...letters);
+
+    const RANGE = 20; // px from the cursor at which a letter stops reacting
+    $link.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse") return;
+      // Held at its resting width, so the pill doesn't move as the letters change.
+      $link.style.width ||= `${$link.getBoundingClientRect().width}px`;
+      const near = letters.map((letter) => {
+        const { left, width } = letter.getBoundingClientRect();
+        return Math.max(0, 1 - Math.abs(event.clientX - (left + width / 2)) / RANGE);
+      });
+      letters.forEach((letter, i) => (letter.style.fontWeight = String(Math.round(600 + 300 * near[i]))));
+    });
+    $link.addEventListener("pointerleave", () => letters.forEach((letter) => (letter.style.fontWeight = "")));
+  }
 </script>
 
 <style>
@@ -210,16 +239,14 @@ const other = Astro.currentLocale === "es" ? "en" : "es";
     box-sizing: border-box;
   }
 
+  /* Every item has the same side inset around its ink (12px, 8px on phones), so the pill's two ends
+     match and so do the gaps on both sides of each divider. */
   .header__title {
-    padding-inline: 10px;
+    padding-inline: 12px;
     border-radius: var(--radius-md);
     transition:
       background-color 0.2s var(--ease-out),
       scale 0.14s var(--ease-out);
-
-    &:hover {
-      background-color: var(--tint-hover);
-    }
 
     &:active {
       background-color: var(--tint-active);
@@ -228,9 +255,41 @@ const other = Astro.currentLocale === "es" ? "en" : "es";
   }
 
   .header__logo {
-    width: 32px;
-    display: block;
-    filter: invert(calc(1 - var(--dark)));
+    color: var(--text-strong);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    /* Bigger than the links, so centring drops its baseline below theirs. */
+    translate: 0 -0.1em;
+  }
+
+  /* The letters are made by the script. */
+  .header__logo :global(.header__letter) {
+    transition: font-weight 0.3s var(--ease-out);
+  }
+
+  .theme-icon * {
+    transition:
+      r 0.5s var(--ease-spring),
+      cx 0.5s var(--ease-spring),
+      cy 0.5s var(--ease-spring),
+      opacity 0.3s var(--ease-out),
+      transform 0.5s var(--ease-spring);
+  }
+
+  .theme-icon__disc {
+    r: calc(5px + 3.5px * var(--dark));
+  }
+
+  .theme-icon__cut {
+    cx: calc(30px - 12px * var(--dark));
+    cy: calc(7px * var(--dark));
+  }
+
+  .theme-icon__rays {
+    transform-origin: 12px 12px;
+    transform: rotate(calc(60deg * var(--dark))) scale(calc(1 - 0.4 * var(--dark)));
+    opacity: calc(1 - var(--dark));
   }
 
   .header__divider {
@@ -274,7 +333,8 @@ const other = Astro.currentLocale === "es" ? "en" : "es";
 
   .header__theme,
   .header__lang {
-    min-width: 32px;
+    min-width: 40px; /* the 16px icon plus 12px each side */
+    padding-inline: 12px;
     border-radius: var(--radius-md);
     color: var(--text-muted);
     font-size: 0.8rem;
@@ -296,9 +356,14 @@ const other = Astro.currentLocale === "es" ? "en" : "es";
     }
   }
 
+  /* Smaller than the links: 1px down to share their baseline. */
+  .header__lang {
+    padding-top: 1px;
+  }
+
   .header__anchor {
     position: relative;
-    padding-inline: 14px;
+    padding-inline: 12px;
     border-radius: var(--radius-md);
     font-size: 0.95rem;
     color: var(--text-muted);
@@ -340,7 +405,7 @@ const other = Astro.currentLocale === "es" ? "en" : "es";
     }
 
     .header__logo {
-      width: 26px;
+      font-size: 1rem;
     }
 
     .header__divider {
@@ -358,12 +423,19 @@ const other = Astro.currentLocale === "es" ? "en" : "es";
 
     .header__theme,
     .header__lang {
-      min-width: 28px;
+      min-width: 32px;
+      padding-inline: 8px;
     }
   }
 
   /* The smallest phones (320px). */
   @media only screen and (max-width: 360px) {
+    .header__theme,
+    .header__lang {
+      min-width: 28px;
+      padding-inline: 4px;
+    }
+
     .header__anchor {
       padding-inline: 4px;
       font-size: 0.75rem;

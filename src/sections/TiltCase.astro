@@ -1,6 +1,7 @@
 ---
 import { getImage } from "astro:assets";
 import { useTranslations, localizePath } from "../utils/i18n";
+import NextProject from "../components/NextProject.astro";
 import cover from "../assets/projects/tilt-ui.jpg";
 
 const t = useTranslations(Astro.currentLocale);
@@ -102,6 +103,8 @@ const poster = await getImage({ src: cover, width: 1400, format: "webp" });
     <a class="btn" href={app + "/#components"} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">{t("tilt.end")}</a>
     <a class="link" href={home}>{t("tilt.backEnd")}</a>
   </p>
+
+  <NextProject current="Tilt UI" />
 </article>
 
 <script>
@@ -164,7 +167,6 @@ const poster = await getImage({ src: cover, width: 1400, format: "webp" });
   .case__stack { color: var(--text-subtle); }
   .case__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
   .case__head .case__actions { margin-top: 20px; }
-  .case__end { padding-bottom: 88px; }
   .btn { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 16px; border-radius: 999px; background: var(--text-strong); color: var(--background); font-weight: 500; cursor: pointer; transition: background .2s var(--ease-out), scale .14s var(--ease-out); }
   .btn:hover { background: light-dark(#000, #fff); }
   .btn:active { scale: .97; }

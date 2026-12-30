@@ -76,7 +76,88 @@ const t = useTranslations(Astro.currentLocale);
 
 </div>
 
-<a class="hero__link aside-email" href="mailto:hi@sebastianjf.com">hi@sebastianjf.com</a>
+<div class="aside-mail" data-copy={t("contact.copy")} data-copied={t("contact.copied")} data-error={t("contact.copyError")}>
+  <a class="hero__link aside-email" href="mailto:hi@sebastianjf.com" aria-describedby="mail-tip">hi@sebastianjf.com</a>
+  <span class="tip" id="mail-tip" role="tooltip">
+    <span class="tip__bubble">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path class="tip__copy" d="M9 9h10v10H9zM5 15V5h10"></path><path class="tip__check" d="M5 13l4 4L19 7" pathLength="1"></path></svg>
+      <span class="tip__label">{t("contact.copy")}</span>
+    </span>
+  </span>
+  <span class="visually-hidden" role="status"></span>
+</div>
+
+<script>
+  // Clicking the side address copies it and the bubble says so. With a modifier key, or if the
+  // copy fails, the link still opens the mail app.
+  const $box = document.querySelector<HTMLElement>(".aside-mail")!;
+  const $mail = $box.querySelector<HTMLAnchorElement>(".aside-email")!;
+  const $label = $box.querySelector<HTMLElement>(".tip__label")!;
+  const $status = $box.querySelector<HTMLElement>("[role=status]")!;
+  const { copy, copied, error } = $box.dataset;
+  let reset: ReturnType<typeof setTimeout>;
+
+  const $bubble = $box.querySelector<HTMLElement>(".tip__bubble")!;
+
+  // The pill fits its word, and grows or shrinks to the next one without overshooting.
+  const say = (message: string) => {
+    const from = $bubble.offsetWidth;
+    $label.textContent = message;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    $bubble.animate([{ width: `${from}px` }, { width: `${$bubble.offsetWidth}px` }], { duration: 300, easing: "ease-in-out" });
+  };
+
+  // Back to "Copy": if the pill is still on screen, the icon and the word fade out together and the
+  // new ones fade in. Otherwise the pill leaves first and the word changes where nobody sees it.
+  const restore = () => {
+    $status.textContent = "";
+    if (!$box.matches(":hover, :has(:focus-visible)")) {
+      delete $box.dataset.state;
+      // The icon and the word change back once the pill has faded, so neither is seen on the way out.
+      reset = setTimeout(() => {
+        $bubble.removeAttribute("data-done");
+        say(copy!);
+      }, 200);
+      return;
+    }
+    const parts = [...$bubble.children];
+    const out = parts.map((part) => part.animate({ opacity: 0 }, { duration: 180, easing: "ease-in", fill: "forwards" }));
+    reset = setTimeout(() => {
+      delete $box.dataset.state;
+      $bubble.removeAttribute("data-done");
+      say(copy!);
+      out.forEach((fade) => fade.cancel());
+      parts.forEach((part) => part.animate({ opacity: [0, 1] }, { duration: 260, easing: "ease-out" }));
+    }, 180);
+  };
+
+  const show = (message: string, state: string) => {
+    $bubble.getAnimations({ subtree: true }).forEach((animation) => animation.cancel()); // a click mid-fade
+    say(message);
+    $status.textContent = message;
+    $box.dataset.state = state;
+    $bubble.toggleAttribute("data-done", state === "copied");
+    clearTimeout(reset);
+    reset = setTimeout(restore, 1800);
+  };
+
+  $mail.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    delete $box.dataset.off;
+    navigator.clipboard.writeText($mail.textContent!.trim()).then(
+      () => show(copied!, "copied"),
+      () => {
+        show(error!, "error");
+        location.href = $mail.href;
+      },
+    );
+  });
+
+  // Escape hides the bubble until the pointer or the focus comes back.
+  addEventListener("keydown", (event) => event.key === "Escape" && ($box.dataset.off = ""));
+  for (const type of ["pointerleave", "focusout"]) $box.addEventListener(type, () => delete $box.dataset.off);
+</script>
 
 <style>
   /* The opening screen: small name, large line and links. */
@@ -87,7 +168,7 @@ const t = useTranslations(Astro.currentLocale);
     box-sizing: border-box;
     /* Short of the viewport, so the first project shows below. */
     min-height: clamp(460px, 68svh, 640px);
-    padding: 88px 0 0;
+    padding: 152px 0 0;
   }
 
   .hero {
@@ -175,7 +256,7 @@ const t = useTranslations(Astro.currentLocale);
   }
 
   /* The address stays at the side while the page scrolls, where the margin has room for it. */
-  .aside-email {
+  .aside-mail {
     display: none;
 
     @media (min-width: 1100px) {
@@ -184,9 +265,87 @@ const t = useTranslations(Astro.currentLocale);
       left: 32px;
       bottom: 32px;
       z-index: var(--z-header);
-      font-size: 0.87rem;
-      font-weight: 400;
-      color: var(--text-muted);
+    }
+  }
+
+  .aside-email {
+    font-size: 0.87rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  /* A light pill centred over the address. Its padding bridges the gap, so the pointer can move onto it. */
+  .tip {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    padding-bottom: 8px;
+    visibility: hidden;
+    opacity: 0;
+    translate: -50% 4px;
+    scale: 0.96;
+    transform-origin: 50% 100%;
+    transition:
+      opacity 0.18s var(--ease-out),
+      translate 0.35s var(--ease-spring),
+      scale 0.35s var(--ease-spring),
+      visibility 0.18s;
+  }
+
+  .aside-mail:hover .tip,
+  .aside-mail:has(:focus-visible) .tip,
+  .aside-mail[data-state] .tip {
+    visibility: visible;
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+  }
+
+  .aside-mail[data-off] .tip {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .tip__bubble {
+    display: flex;
+    /* The script animates the width it reads, which includes the padding. */
+    box-sizing: border-box;
+    overflow: hidden;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--background);
+    background: var(--text-strong);
+    border-radius: 999px;
+
+    & svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  /* On copy the two sheets give way to a tick that draws itself. */
+  .tip__check {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  .tip__bubble[data-done] {
+    & .tip__copy {
+      opacity: 0;
+    }
+
+    & .tip__check {
+      opacity: 1;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.35s var(--ease-out) 0.05s;
     }
   }
 

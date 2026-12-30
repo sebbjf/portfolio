@@ -45,7 +45,8 @@
       "text": "It groups similar tones and takes the three colors that cover the most of each photo. The trouble is photos like the sunflowers, where most of the picture is wall and all three come out gray. When that happens it swaps the last one for a vivid color, as long as that color is in at least 5% of the image.",
       "stage": "Photos. Press one to put it on the board or take it off",
       "copy": "Copy CSS",
-        "copyError": "Couldn’t copy",
+      "copied": "Copied",
+      "copyError": "Couldn’t copy",
       "variables": "CSS variables",
       "empty": "Put a photo on the board",
       "count": "{n} colors in the palette",
@@ -69,11 +70,15 @@
       ]
     }
   },
+  "case": {
+    "next": "Next project"
+  },
   "contact": {
     "title": "Contact",
     "text": "I’m looking for an internship. Reach me at:",
     "resume": "CV",
     "copy": "Copy",
+    "copied": "Copied",
     "copyLabel": "Copy email address",
     "copyError": "Couldn’t copy"
   },
@@ -108,6 +113,7 @@
     "back": "Back to home"
   },
   "tilt": {
+    "cover": {"explore": "Explore", "start": "Get started", "signup": "Sign up", "login": "Log in", "visitors": "Visitors", "day": "Day", "week": "Week", "folder": "Lisbon", "photos": "12 photos"},
     "back": "Projects",
     "claim": "AI can generate the action. Tilt makes it safe to take.",
     "lead": "Ready-made React components you copy into your project: buttons, forms, lists, tables and charts.",

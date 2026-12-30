@@ -19,8 +19,7 @@ const projects = [
     built_with: ["React", "TypeScript", "Tailwind"],
     url: "https://lino.sebastianjf.com/",
     page: "/lino", // the card opens this page instead of the url
-    image: "lino.jpg",
-    video: "/videos/lino.mp4",
+    wide: true,
     translation: {
       es: {
         description: "Moodboard que exporta tu paleta y tus fuentes.",
@@ -33,8 +32,7 @@ const projects = [
     built_with: ["React", "TypeScript", "Tailwind"],
     url: "https://github.com/sebbjf/tilt-ui",
     page: "/tilt-ui",
-    image: "tilt-ui.jpg",
-    video: "/videos/tilt-ui-hover.mp4",
+    wide: true,
     translation: {
       es: {
         description: "Componentes de React ya programados para copiar en tu proyecto.",
@@ -46,7 +44,6 @@ const projects = [
     description: "Multipurpose Discord bot, verified by Discord.",
     built_with: ["Node.js", "Discord.js"],
     url: "https://github.com/sebbjf/kuma",
-    image: "kuma.jpg",
     translation: {
       es: {
         description: "Bot multipropósito de Discord, verificado por Discord.",
@@ -58,7 +55,6 @@ const projects = [
     description: "Terminal text editor, built following the hecto tutorial.",
     built_with: ["Rust"],
     url: "https://github.com/sebbjf/wtxted",
-    image: "wtxted.jpg",
     translation: {
       es: {
         description: "Editor de texto para la terminal, hecho siguiendo el tutorial hecto.",

@@ -1,5 +1,6 @@
 ---
 import { useTranslations, localizePath } from "../utils/i18n";
+import NextProject from "../components/NextProject.astro";
 import projects from "../consts/projects";
 
 const t = useTranslations(Astro.currentLocale);
@@ -78,6 +79,8 @@ const photos = [
     <a class="btn" href={app} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint">{t("lino.try")}</a>
     <a class="link" href={home}>{t("lino.backEnd")}</a>
   </p>
+
+  <NextProject current="Lino" />
 </article>
 
 <script>
@@ -263,7 +266,6 @@ const photos = [
   .case__stack { color: var(--text-subtle); }
   .case__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
   .case__head .case__actions { margin-top: 20px; }
-  .case__end { padding-bottom: 88px; }
   .btn { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 16px; border-radius: 999px; background: var(--text-strong); color: var(--background); font-weight: 500; cursor: pointer; transition: background .2s var(--ease-out), scale .14s var(--ease-out); }
   .btn:hover { background: light-dark(#000, #fff); }
   .btn:active { scale: .97; }

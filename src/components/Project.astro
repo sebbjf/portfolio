@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import Cover from "./Cover.astro";
 import { localizePath } from "../utils/i18n";
 
 interface Project {
@@ -8,8 +8,7 @@ interface Project {
   built_with: string[];
   url: string;
   page?: string; // own page on this site; the card opens it instead of the url
-  image: string;
-  video?: string; // plays over the screenshot on hover or focus; on touch, once when scrolled into view
+  wide?: boolean; // spans the whole row
 }
 
 interface Props {
@@ -23,50 +22,21 @@ const link = page
   ? { href: localizePath(page, Astro.currentLocale) }
   : { href: projectData.url, target: "_blank", rel: "noopener noreferrer", "aria-describedby": "new-tab-hint" };
 
-// Screenshots live in src/assets so Astro can resize them and convert them to WebP at build time.
-const screenshots = import.meta.glob<{ default: ImageMetadata }>("../assets/projects/*", { eager: true });
-const screenshot = screenshots[`../assets/projects/${projectData.image}`]?.default;
-if (!screenshot) throw new Error(`Project image "${projectData.image}" not found in src/assets/projects/`);
-
-// The 16:10 frame crops a wider screenshot (object-fit: cover), so the image is drawn wider than
-// its frame: frame width × 0.625 × the image's aspect ratio. Telling the browser the real drawn
-// width (the whole column for wide cards and on phones, half of it
-// otherwise) keeps it from picking a file that is too small on scaled displays.
-const overflow = Math.max(1, 0.625 * (screenshot.width / screenshot.height)).toFixed(3);
-const column = "min(100vw - 40px, 640px)";
-// A project with a video spans the whole row.
-const wide = Boolean(projectData.video);
-const sizes = `(max-width: 640px) calc((100vw - 40px) * ${overflow}), calc(${wide ? column : `(${column} - 20px) / 2`} * ${overflow})`;
-
-// Never upscale: smaller originals ship at their own width.
-const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screenshot.width).concat(screenshot.width))];
+const { wide } = projectData;
 ---
 
 <li class:list={["project", { "project--wide": wide }]} data-reveal data-morph={page && ""} style={`--i: ${index}`}>
   <a class="project__link" {...link}>
     <div class="project__media" style={page && `view-transition-name: project-${page.slice(1)}`}>
-      <Image
-        class="project__thumb"
-        src={screenshot}
-        alt=""
-        widths={widths}
-        sizes={sizes}
-        format="webp"
-        quality={85}
-        loading="lazy"
-        decoding="async"
-      />
-      {
-        projectData.video && (
-          <video class="project__video" src={projectData.video} muted loop playsinline preload="none" aria-hidden="true" />
-        )
-      }
-      <h3 class="project__title">{projectData.name}</h3>
-      <svg class="project__arrow" style={page && "--nudge: 3px, 0px"} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-        <path d={page ? "M5 12h14M13 6l6 6-6 6" : "M7 17 17 7M8 7h9v9"} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
-      </svg>
+      <Cover name={projectData.name} />
     </div>
     <div class="project__body">
+      <h3 class="project__title">
+        {projectData.name}
+        <svg class="project__arrow" style={page && "--nudge: 3px, 0px"} viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path d={page ? "M5 12h14M13 6l6 6-6 6" : "M7 17 17 7M8 7h9v9"} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </h3>
       <p class="project__description">{projectData.description}</p>
       <p class="project__stack">{projectData.built_with.join(" · ")}</p>
     </div>
@@ -74,8 +44,6 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
 </li>
 
 <script>
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
   // Spotlight: the frame's hairline lights up where the cursor is. CSS reads --x/--y.
   for (const media of document.querySelectorAll<HTMLElement>(".project__media")) {
     media.closest("a")!.addEventListener("pointermove", (e) => {
@@ -85,27 +53,40 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     });
   }
 
-  for (const video of document.querySelectorAll<HTMLVideoElement>(".project__video")) {
-    const link = video.closest("a")!;
-    const play = () => {
-      // play() rejects if the pointer leaves before the video starts; nothing to do then.
-      if (!reduceMotion.matches) video.play().catch(() => {});
-    };
+  // The cover plays while the card is hovered or focused; without hover (touch), once when the card
+  // is mostly on screen.
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const touch = window.matchMedia("(hover: none)").matches;
+  for (const card of document.querySelectorAll<HTMLElement>(".project")) {
+    const link = card.querySelector("a")!;
+    let timer: number | undefined;
+    let loop: number | undefined;
     const stop = () => {
-      video.pause();
-      video.currentTime = 0;
-      video.classList.remove("is-playing");
+      clearTimeout(timer);
+      clearInterval(loop);
+      card.removeAttribute("data-playing");
     };
-    // Shown only once frames are moving, so the screenshot covers the download.
-    video.addEventListener("playing", () => video.classList.add("is-playing"));
+    const play = () => {
+      stop();
+      if (reduceMotion.matches) return;
+      card.setAttribute("data-playing", "");
+      // The covers play once; start them over while the card stays in play.
+      loop = window.setInterval(() => {
+        card.removeAttribute("data-playing");
+        void card.offsetWidth; // restarts the CSS animations
+        card.setAttribute("data-playing", "");
+      }, 6000);
+    };
 
-    // No hover (touch): play once when the card is mostly on screen, then go back to the screenshot.
-    if (window.matchMedia("(hover: none)").matches) {
-      video.loop = false;
-      video.addEventListener("ended", stop);
-      new IntersectionObserver(([entry]) => (entry!.intersectionRatio >= 0.75 ? play() : stop()), {
-        threshold: 0.75,
-      }).observe(video);
+    if (touch) {
+      new IntersectionObserver(
+        ([entry]) => {
+          if (entry!.intersectionRatio < 0.75) return stop();
+          play();
+          timer = window.setTimeout(stop, 6000); // one pass
+        },
+        { threshold: 0.75 },
+      ).observe(card.querySelector(".project__media")!);
       continue;
     }
 
@@ -123,7 +104,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     border-radius: var(--radius-sm);
   }
 
-  /* A soft, borderless frame in full color: the screenshot is the hero of the card. The frame stays
+  /* A soft, borderless frame in full color: the cover is the hero of the card. The frame stays
      put, like every other surface on the page. Hover does what it does everywhere else: whatever is
      muted wakes up (here the description) and the one thing that moves springs (the
      arrow nudges). */
@@ -136,7 +117,7 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     background-color: var(--surface);
     box-shadow:
       inset 0 0 0 1px var(--chrome-border),
-      0 8px 20px -10px rgb(0 0 0 / 0.55);
+      0 8px 20px -10px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.55));
     transition: transform 0.45s var(--ease-spring);
   }
 
@@ -181,59 +162,18 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
     }
   }
 
-  .project__thumb {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-  }
-
-  .project__video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity 0.3s var(--ease-out);
-  }
-
-  .project__video.is-playing {
-    opacity: 1;
-  }
-
-  /* Name and arrow sit on the screenshot, over a shade that keeps them readable in both themes. The
-     blur melts whatever text the screenshot has behind the name. */
-  .project__media::before {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 64px;
-    z-index: 1;
-    background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
-    backdrop-filter: blur(10px);
-    mask: linear-gradient(transparent, #000 65%);
-    pointer-events: none;
-  }
-
   .project__body {
     margin-top: 12px;
   }
 
   .project__title {
-    position: absolute;
-    left: 16px;
-    bottom: 12px;
-    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin: 0;
-    color: #f7f5f0;
+    color: var(--text-strong);
     font-size: 1rem;
     font-weight: 500;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition: text-decoration-color 0.25s var(--ease-out);
   }
 
   .project__description {
@@ -251,23 +191,13 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
 
   /* It nudges the way it points: up and out, or right (--nudge) when the card opens its own page. */
   .project__arrow {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 2;
-    box-sizing: border-box;
-    width: 30px;
-    height: 30px;
-    padding: 7px;
-    border-radius: 999px;
-    background-color: rgb(18 18 17 / 0.8);
-    color: #f7f5f0;
-    transition: transform 0.45s var(--ease-spring);
+    color: var(--text-subtle);
+    transition: transform 0.45s var(--ease-spring), color 0.25s var(--ease-out);
   }
 
   .project__link:focus-visible {
-    .project__title {
-      text-decoration-color: currentColor;
+    .project__arrow {
+      color: var(--text-strong);
     }
 
     .project__arrow {
@@ -286,8 +216,8 @@ const widths = [...new Set([400, 600, 800, 1000, 1400].filter((w) => w < screens
   /* Only devices that can hover get the hover reveal; on touch it would stick after a tap. */
   @media (hover: hover) {
     .project__link:hover {
-      .project__title {
-        text-decoration-color: currentColor;
+      .project__arrow {
+        color: var(--text-strong);
       }
 
       .project__arrow {

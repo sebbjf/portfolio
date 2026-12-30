@@ -381,28 +381,16 @@ img {
   }
 }
 
-/* Changing theme: the new one opens as a circle from the header button (Header.astro). */
-.theming::view-transition-old(root) {
-  animation: none;
-}
-
+/* Changing theme: a short cross-fade of the whole page (Header.astro). */
+.theming::view-transition-old(root),
 .theming::view-transition-new(root) {
-  mix-blend-mode: normal;
-  animation: theme-open 0.6s var(--ease-out);
+  animation-duration: 220ms;
+  animation-timing-function: ease;
 }
 
 /* Project covers stay part of the page here instead of travelling on their own. */
 .theming [style*="view-transition-name"] {
   view-transition-name: none !important;
-}
-
-@keyframes theme-open {
-  from {
-    clip-path: circle(0 at var(--theme-x) var(--theme-y));
-  }
-  to {
-    clip-path: circle(150vmax at var(--theme-x) var(--theme-y));
-  }
 }
 
 @media print {
