@@ -113,7 +113,7 @@
     "back": "Back to home"
   },
   "tilt": {
-    "cover": {"explore": "Explore", "start": "Get started", "signup": "Sign up", "login": "Log in", "visitors": "Visitors", "day": "Day", "week": "Week", "folder": "Lisbon", "photos": "12 photos"},
+    "cover": {"goal": "Monthly sales", "tasks": ["Spring menu", "Decaf labels", "2027 prices"], "explore": "Explore", "start": "Get started", "signup": "Sign up", "login": "Log in", "visitors": "Visitors", "day": "Day", "week": "Week", "folder": "Moodboard", "photos": "12 photos"},
     "back": "Projects",
     "claim": "AI can generate the action. Tilt makes it safe to take.",
     "lead": "Ready-made React components you copy into your project: buttons, forms, lists, tables and charts.",

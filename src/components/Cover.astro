@@ -82,73 +82,133 @@ const code = [
     {
       name === "Tilt UI" && (
         <div class="tilt">
-          <ul class="box list">
-            {undo.items.slice(0, 3).map(([title]: string[]) => (
-              <li>
-                <b>{title}</b>
-                <span class="ghost">{undo.archive}</span>
-              </li>
-            ))}
-          </ul>
-          <div class="box toast">
-            <b>{undo.pending.replace("{n}", "1")}</b>
-            <span>{undo.undo}</span>
-            <u />
-          </div>
-          <div class="box nest">
-            <u />
-            <span class="nest__explore">{demo.explore}</span>
-            <span class="nest__start">{demo.start}</span>
-            <span class="nest__inner">
-              <span>{demo.signup}</span>
-              <span>{demo.login}</span>
-            </span>
-          </div>
-          <div class="box save">
-            <span>{save.idle}</span>
-            <span>
-              <svg class="spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.56" /></svg>
-              {save.pending}
-            </span>
-            <span>
-              <svg class="tick" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" pathLength="1" /></svg>
-              {save.success}
-            </span>
-          </div>
-          <div class="box metric">
-            <div class="metric__head">
-              <small>{demo.visitors}</small>
-              <span class="metric__tabs">
+          <div class="col">
+            <ul class="box tasks">
+              {demo.tasks.map((task: string, i: number) => (
+                <li>
+                  <b>{task}</b>
+                  <i style={`--dot:${["#8b5cf6", "var(--text-subtle)", "#00a35c"][i]}`} />
+                </li>
+              ))}
+            </ul>
+            <div class="undo">
+              <ul class="box list">
+                {undo.items.slice(0, 3).map(([title]: string[]) => (
+                  <li>
+                    <b>{title}</b>
+                    <span class="ghost">{undo.archive}</span>
+                  </li>
+                ))}
+              </ul>
+              <div class="box toast">
+                <b>{undo.pending.replace("{n}", "1")}</b>
+                <span>{undo.undo}</span>
                 <u />
-                <span>{demo.day}</span>
-                <span>{demo.week}</span>
+              </div>
+            </div>
+            <div class="box nest">
+              <u />
+              <span class="nest__explore">{demo.explore}</span>
+              <span class="nest__start">{demo.start}</span>
+              <span class="nest__inner">
+                <span>{demo.signup}</span>
+                <span>{demo.login}</span>
               </span>
             </div>
-            <p class="swap">
-              <b>1,284</b>
-              <b>8,912</b>
-            </p>
-            <div class="metric__bars">
-              {bars.map(([day, week], i) => <i style={`--day:${day}%;--week:${week}%;--i:${i}`} />)}
+            <div class="box goal">
+              <small>{demo.goal}</small>
+              <p><b>€7,240</b> <small>/ €10,000</small></p>
+              <span class="goal__track"><u /></span>
             </div>
           </div>
-          <div class="box folder">
-            <div class="folder__in">
-              <img class="folder__cover" src="/img/lino/card/sky.webp" alt="" loading="lazy" decoding="async" />
-              <div class="folder__grid">
-                {["sun", "tulips", "room", "lantern", "figure", "coat"].map((file, i) => (
-                  <img src={`/img/lino/card/${file}.webp`} alt="" loading="lazy" decoding="async" style={`--i:${i}`} />
-                ))}
+          <div class="col">
+            <div class="box save">
+              <span>{save.idle}</span>
+              <span>
+                <svg class="spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.56" /></svg>
+                {save.pending}
+              </span>
+              <span>
+                <svg class="tick" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" pathLength="1" /></svg>
+                {save.success}
+              </span>
+            </div>
+            <div class="box metric">
+              <div class="metric__head">
+                <small>{demo.visitors}</small>
+                <span class="metric__tabs">
+                  <u />
+                  <span>{demo.day}</span>
+                  <span>{demo.week}</span>
+                </span>
               </div>
-              <div class="folder__front">
-                <b>{demo.folder}</b>
-                <small>{demo.photos}</small>
+              <p class="swap">
+                <b>1,284</b>
+                <b>8,912</b>
+              </p>
+              <div class="metric__bars">
+                {bars.map(([day, week], i) => <i style={`--day:${day}%;--week:${week}%;--i:${i}`} />)}
               </div>
             </div>
+            <div class="box folder">
+              <div class="folder__in">
+                <img class="folder__cover" src="/img/lino/yellow.webp" alt="" loading="lazy" decoding="async" />
+                <div class="folder__grid">
+                  {["sun", "tulips", "room", "lantern", "figure", "coat"].map((file, i) => (
+                    <img src={`/img/lino/card/${file}.webp`} alt="" loading="lazy" decoding="async" style={`--i:${i}`} />
+                  ))}
+                </div>
+                <div class="folder__front">
+                  <b>{demo.folder}</b>
+                  <small>{demo.photos}</small>
+                </div>
+              </div>
+            </div>
+            <div class="box nest nest--again">
+              <u />
+              <span class="nest__explore">{demo.explore}</span>
+              <span class="nest__start">{demo.start}</span>
+              <span class="nest__inner">
+                <span>{demo.signup}</span>
+                <span>{demo.login}</span>
+              </span>
+            </div>
           </div>
-          <svg class="cursor" viewBox="0 0 16 20">
-            <path d="M1 1v15.5l4.2-3.6 2.6 6 3-1.3-2.6-5.8H14z" />
-          </svg>
+          <div class="col">
+            <div class="box nest nest--again">
+              <u />
+              <span class="nest__explore">{demo.explore}</span>
+              <span class="nest__start">{demo.start}</span>
+              <span class="nest__inner">
+                <span>{demo.signup}</span>
+                <span>{demo.login}</span>
+              </span>
+            </div>
+            <div class="box goal goal--again">
+              <small>{demo.goal}</small>
+              <p><b>€7,240</b> <small>/ €10,000</small></p>
+              <span class="goal__track"><u /></span>
+            </div>
+            <ul class="box tasks">
+              {demo.tasks.map((task: string, i: number) => (
+                <li>
+                  <b>{task}</b>
+                  <i style={`--dot:${["#8b5cf6", "var(--text-subtle)", "#00a35c"][i]}`} />
+                </li>
+              ))}
+            </ul>
+            <div class="box save">
+              <span>{save.idle}</span>
+              <span>
+                <svg class="spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.56" /></svg>
+                {save.pending}
+              </span>
+              <span>
+                <svg class="tick" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" pathLength="1" /></svg>
+                {save.success}
+              </span>
+            </div>
+          </div>
         </div>
       )
     }
@@ -266,12 +326,16 @@ const code = [
     100% { opacity: 0; scale: 1; }
   }
 
-  /* Tilt UI: five of its components doing what the real ones do, pressed one after another in one
-     6s take. UndoList (0.5s, undone at 1.4s), MetricCard (2.3s), NestSwitch (3.2s), PhotoFolder
+  /* Tilt UI: five of its components doing what the real ones do, working one after another on a tilted
+     plane in one 6s take. UndoList (0.5s, undone at 1.4s), MetricCard (2.3s), NestSwitch (3.2s), PhotoFolder
      (4.1s) and ActionButton (4.9s). */
   .tilt {
     position: absolute;
-    inset: 0;
+    left: calc(-21 * var(--u));
+    top: calc(-23 * var(--u));
+    display: flex;
+    gap: calc(3 * var(--u));
+    transform: perspective(calc(260 * var(--u))) rotateX(24deg) rotateZ(-14deg);
     color: var(--text-strong);
     font-size: calc(2.5 * var(--u));
     white-space: nowrap;
@@ -289,7 +353,7 @@ const code = [
       text-decoration: none;
     }
 
-    & svg:not(.cursor) {
+    & svg {
       width: 1.2em;
       height: 1.2em;
       fill: none;
@@ -300,8 +364,82 @@ const code = [
     }
   }
 
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: calc(3 * var(--u));
+    width: calc(44 * var(--u));
+    animation: glide 6s ease-in-out both;
+  }
+
+  /* Staggered, and each drifts its own way while it plays. */
+  .col:nth-child(2) {
+    margin-top: calc(9 * var(--u));
+    animation-name: glide-back;
+  }
+
+  .col:nth-child(3) {
+    margin-top: calc(3 * var(--u));
+  }
+
+  @keyframes glide {
+    50% { translate: 0 calc(-3 * var(--u)); }
+  }
+
+  @keyframes glide-back {
+    50% { translate: 0 calc(3 * var(--u)); }
+  }
+
+  .undo {
+    position: relative;
+  }
+
+  .goal {
+    padding: calc(2.4 * var(--u)) calc(2.6 * var(--u)) calc(3 * var(--u));
+
+    & p {
+      font-size: 1.5em;
+    }
+  }
+
+  .goal__track {
+    display: block;
+    height: calc(1.6 * var(--u));
+    margin-top: calc(2 * var(--u));
+    border-radius: calc(1 * var(--u));
+    background: var(--tint-hover);
+
+    & u {
+      display: block;
+      width: 72%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--text-strong);
+    }
+  }
+
+  .tasks li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: calc(8 * var(--u));
+    padding: 0 calc(2.6 * var(--u));
+
+    & + li {
+      border-top: 1px solid var(--chrome-border);
+    }
+
+    & i {
+      width: calc(2.2 * var(--u));
+      height: calc(2.2 * var(--u));
+      border-radius: 50%;
+      background: var(--dot);
+    }
+  }
+
   .box {
-    position: absolute;
+    position: relative;
+    flex: none;
     box-sizing: border-box;
     border-radius: calc(2.4 * var(--u));
     background: light-dark(#fff, #262624);
@@ -312,8 +450,6 @@ const code = [
 
   /* UndoList */
   .list {
-    left: calc(4 * var(--u));
-    top: calc(4 * var(--u));
     width: calc(44 * var(--u));
     overflow: hidden;
 
@@ -348,8 +484,10 @@ const code = [
   }
 
   .toast {
-    left: calc(4 * var(--u));
-    top: calc(30 * var(--u));
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: calc(20 * var(--u));
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -384,8 +522,6 @@ const code = [
 
   /* NestSwitch: "Get started" unfolds into two. */
   .nest {
-    left: calc(4 * var(--u));
-    top: calc(40.5 * var(--u));
     display: grid;
     grid-template-columns: 1fr 1fr;
     place-items: center;
@@ -446,8 +582,6 @@ const code = [
 
   /* ActionButton */
   .save {
-    left: calc(4 * var(--u));
-    top: calc(51.5 * var(--u));
     display: grid;
     place-items: center;
     width: calc(44 * var(--u));
@@ -490,8 +624,6 @@ const code = [
 
   /* MetricCard */
   .metric {
-    left: calc(52 * var(--u));
-    top: calc(4 * var(--u));
     display: flex;
     flex-direction: column;
     width: calc(44 * var(--u));
@@ -572,10 +704,8 @@ const code = [
 
   /* PhotoFolder */
   .folder {
-    left: calc(60 * var(--u));
-    top: calc(34 * var(--u));
-    width: calc(28 * var(--u));
-    height: calc(25.5 * var(--u));
+    width: calc(44 * var(--u));
+    height: calc(34 * var(--u));
     padding: calc(0.8 * var(--u));
     border-radius: calc(4 * var(--u));
   }
@@ -594,6 +724,7 @@ const code = [
     width: 100%;
     height: 62%;
     object-fit: cover;
+    object-position: 50% 68%;
     animation: cover-out 6s var(--ease-out) forwards;
   }
 
@@ -624,28 +755,6 @@ const code = [
     background: light-dark(#fff, #30302d);
     box-shadow: 0 calc(-0.6 * var(--u)) calc(2 * var(--u)) rgb(0 0 0 / 0.14);
     animation: front 6s var(--ease-spring) forwards;
-  }
-
-  .cursor {
-    position: absolute;
-    left: calc(52 * var(--u));
-    top: calc(66 * var(--u));
-    width: calc(4.6 * var(--u));
-    fill: var(--text-strong);
-    stroke: var(--surface);
-    stroke-width: 1.5;
-    filter: drop-shadow(0 calc(0.4 * var(--u)) calc(0.6 * var(--u)) rgb(0 0 0 / 0.35));
-    animation: tour 6s var(--ease-out) both;
-  }
-
-  @keyframes tour {
-    7%, 10% { left: calc(42 * var(--u)); top: calc(8 * var(--u)); }
-    22%, 25% { left: calc(43 * var(--u)); top: calc(34 * var(--u)); }
-    37%, 40% { left: calc(90 * var(--u)); top: calc(8 * var(--u)); }
-    52%, 55% { left: calc(37 * var(--u)); top: calc(45 * var(--u)); }
-    67%, 70% { left: calc(74 * var(--u)); top: calc(52 * var(--u)); }
-    80.5%, 84% { left: calc(31 * var(--u)); top: calc(56 * var(--u)); }
-    96%, 100% { left: calc(50 * var(--u)); top: calc(62 * var(--u)); }
   }
 
   @keyframes hit {

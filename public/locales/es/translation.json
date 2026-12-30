@@ -113,7 +113,7 @@
     "back": "Volver al inicio"
   },
   "tilt": {
-    "cover": {"explore": "Explorar", "start": "Empezar", "signup": "Registro", "login": "Entrar", "visitors": "Visitas", "day": "Día", "week": "Semana", "folder": "Lisboa", "photos": "12 fotos"},
+    "cover": {"goal": "Ventas del mes", "tasks": ["Carta de primavera", "Etiquetas descafeinado", "Precios 2027"], "explore": "Explorar", "start": "Empezar", "signup": "Registro", "login": "Entrar", "visitors": "Visitas", "day": "Día", "week": "Semana", "folder": "Moodboard", "photos": "12 fotos"},
     "back": "Proyectos",
     "claim": "La IA puede generar la acción. Tilt hace que sea seguro ejecutarla.",
     "lead": "Componentes de React ya programados para copiar en tu proyecto: botones, formularios, listas, tablas y gráficos.",
