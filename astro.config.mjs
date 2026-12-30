@@ -10,7 +10,8 @@ export default defineConfig({
   // Astro 7 defaults to JSX whitespace rules ("jsx"), which drop line breaks between
   // text and tags ("my projects</a>or<a"). true keeps the lossless Astro 4 behavior.
   compressHTML: true,
-  site: "https://sebastianjf.com",
+  // With www: the bare domain redirects there, and canonical URLs must not point at a redirect.
+  site: "https://www.sebastianjf.com",
   integrations: [
     sitemap({
       // Keep the error pages out of search engines.

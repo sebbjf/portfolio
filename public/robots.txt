@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sebastianjf.com/sitemap-index.xml
+Sitemap: https://www.sebastianjf.com/sitemap-index.xml
