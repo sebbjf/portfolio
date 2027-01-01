@@ -123,7 +123,7 @@
     "backEnd": "Back to projects",
     "alt": "Tilt UI homepage with interactive component previews.",
     "film": {
-      "label": "Tilt UI demo showing Undo List, Photo Folder and Metric Card.",
+      "label": "Tilt UI demo: a save that fails and is retried, two archived items brought back with Undo, and a photo folder opening.",
       "play": "Play",
       "pause": "Pause"
     },

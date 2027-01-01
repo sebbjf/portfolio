@@ -3,6 +3,7 @@ import { getImage } from "astro:assets";
 import { useTranslations, localizePath } from "../utils/i18n";
 import NextProject from "../components/NextProject.astro";
 import cover from "../assets/projects/tilt-ui.jpg";
+import coverLight from "../assets/projects/tilt-ui-light.jpg";
 
 const t = useTranslations(Astro.currentLocale);
 const home = localizePath("/#projects", Astro.currentLocale);
@@ -24,6 +25,7 @@ const galleries = [
 ];
 const locale = Astro.currentLocale === "es" ? "es" : "en";
 const poster = await getImage({ src: cover, width: 1400, format: "webp" });
+const posterLight = await getImage({ src: coverLight, width: 1400, format: "webp" });
 ---
 
 <article class="case">
@@ -42,7 +44,7 @@ const poster = await getImage({ src: cover, width: 1400, format: "webp" });
   </header>
 
   <figure class="cover">
-    <video id="tilt-film" style="view-transition-name: project-tilt-ui" src="/videos/tilt-ui.mp4" poster={poster.src} width="1920" height="1200" muted loop playsinline preload="metadata" aria-label={t("tilt.film.label")} controls></video>
+    <video id="tilt-film" style="view-transition-name: project-tilt-ui" src="/videos/tilt-ui.mp4" poster={poster.src} data-light-poster={posterLight.src} width="1920" height="1200" muted loop playsinline preload="metadata" aria-label={t("tilt.film.label")} controls></video>
     <button class="film__toggle" id="tilt-film-toggle" type="button" aria-controls="tilt-film" data-play={t("tilt.film.play")} data-pause={t("tilt.film.pause")} hidden>{t("tilt.film.play")}</button>
   </figure>
 
@@ -119,6 +121,24 @@ const poster = await getImage({ src: cover, width: 1400, format: "webp" });
       if (visible && wanted) film.play().catch(label);
       else film.pause();
     };
+    // The film has one render per theme: follow the pinned color-scheme meta, else the system.
+    const system = matchMedia("(prefers-color-scheme: light)");
+    const pinned = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    const dark = { src: film.getAttribute("src")!, poster: film.poster };
+    const light = { src: "/videos/tilt-ui-light.mp4", poster: film.dataset.lightPoster! };
+    const theme = () => {
+      const content = pinned?.content;
+      const next = content === "light" || (content !== "dark" && system.matches) ? light : dark;
+      if (film.getAttribute("src") === next.src) return;
+      const at = film.currentTime;
+      film.poster = next.poster;
+      film.src = next.src;
+      film.addEventListener("loadedmetadata", () => { film.currentTime = at; }, { once: true });
+      sync();
+    };
+    theme();
+    system.addEventListener("change", theme);
+    if (pinned) new MutationObserver(theme).observe(pinned, { attributeFilter: ["content"] });
     film.controls = false;
     toggle.hidden = false;
     film.addEventListener("play", label);
